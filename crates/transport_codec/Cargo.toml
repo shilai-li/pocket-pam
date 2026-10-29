@@ -1,0 +1,10 @@
+[package]
+name = "transport_codec"
+version = "0.1.0"
+edition = "2021"
+authors = ["PocketPAM Authors"]
+license = "MIT"
+description = "PocketPAM helper-socket framing (§9.1) and tailnet peer-file codec (§9.4)"
+
+[dependencies]
+libc = "0.2"

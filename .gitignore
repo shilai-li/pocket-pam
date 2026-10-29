@@ -1,0 +1,46 @@
+# Research scratch and tooling output — never commit
+worktrees/
+__pycache__/
+*.pyc
+*.pyo
+.cache/
+.tmp/
+.venv/
+venv/
+
+# Build artifacts (Rust / C / Android), once implementation starts
+pam/tests/test_ipc_v3
+pam/tests/test_ipc_v3_faults
+pam/tests/test_module_v3
+tests/pam_vm_t14/t14_runner
+target/
+build/
+dist/
+*.o
+*.so
+*.a
+.gradle/
+.gradle.kts.user
+local.properties
+.kotlin/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Editor / OS / local tooling noise
+.claude/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Never commit local trust material, enrollment state, or secrets
+.env
+.env.*
+keystore.properties
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/

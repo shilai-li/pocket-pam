@@ -1,0 +1,172 @@
+[
+  {
+    "name": "cbor_payload_hello",
+    "why": "Canonical CBOR encoding of HELLO payload with pinned integer keys 1..4 (\u00a72.3)",
+    "input": {
+      "payload_type": "HELLO",
+      "values": {
+        "1": 1,
+        "2": "dddddddddddddddddddddddddddddddd",
+        "3": "034444444444444444444444444444444444444444444444444444444444444444",
+        "4": "6666666666666666666666666666666666666666666666666666666666666666"
+      }
+    },
+    "expected": "a401010250dddddddddddddddddddddddddddddddd0358210344444444444444444444444444444444444444444444444444444444444444440458206666666666666666666666666666666666666666666666666666666666666666"
+  },
+  {
+    "name": "cbor_payload_hello_ack",
+    "why": "Canonical CBOR encoding of HELLO_ACK payload with pinned integer keys 1..4 (\u00a72.3)",
+    "input": {
+      "payload_type": "HELLO_ACK",
+      "values": {
+        "1": 1,
+        "2": "032222222222222222222222222222222222222222222222222222222222222222",
+        "3": "5555555555555555555555555555555555555555555555555555555555555555",
+        "4": "workstation.local"
+      }
+    },
+    "expected": "a4010102582103222222222222222222222222222222222222222222222222222222222222222203582055555555555555555555555555555555555555555555555555555555555555550471776f726b73746174696f6e2e6c6f63616c"
+  },
+  {
+    "name": "cbor_payload_auth_request_with_tty",
+    "why": "Canonical CBOR encoding of AUTH_REQUEST payload with non-null tty and pinned keys 1..11 (\u00a72.5, SEC-05)",
+    "input": {
+      "payload_type": "AUTH_REQUEST",
+      "values": {
+        "1": 1,
+        "2": "0102030405060708090a0b0c0d0e0f10",
+        "3": "1112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30",
+        "4": "workstation.local",
+        "5": "alice",
+        "6": "sudo",
+        "7": 1726000000,
+        "8": 1726000060,
+        "9": "pts/1",
+        "10": "e1577700e127f1ce6e20a4efc2d96a986979c755d9ab559af6b1755eb3f3220e",
+        "11": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    },
+    "expected": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820e1577700e127f1ce6e20a4efc2d96a986979c755d9ab559af6b1755eb3f3220e0b5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  {
+    "name": "cbor_payload_auth_request_null_tty",
+    "why": "Canonical CBOR encoding of AUTH_REQUEST payload with null tty (\u00a72.5)",
+    "input": {
+      "payload_type": "AUTH_REQUEST",
+      "values": {
+        "1": 1,
+        "2": "0102030405060708090a0b0c0d0e0f10",
+        "3": "1112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30",
+        "4": "workstation.local",
+        "5": "alice",
+        "6": "sudo",
+        "7": 1726000000,
+        "8": 1726000060,
+        "9": null,
+        "10": "e1577700e127f1ce6e20a4efc2d96a986979c755d9ab559af6b1755eb3f3220e",
+        "11": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    },
+    "expected": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09f60a5820e1577700e127f1ce6e20a4efc2d96a986979c755d9ab559af6b1755eb3f3220e0b5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  {
+    "name": "cbor_payload_auth_response_approve",
+    "why": "Canonical CBOR encoding of AUTH_RESPONSE approve with 64-byte raw signature (\u00a72.6)",
+    "input": {
+      "payload_type": "AUTH_RESPONSE",
+      "values": {
+        "1": 1,
+        "2": "0102030405060708090a0b0c0d0e0f10",
+        "3": "approve",
+        "4": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "expected": "a4010102500102030405060708090a0b0c0d0e0f100367617070726f7665045840aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "name": "cbor_payload_auth_response_deny",
+    "why": "Canonical CBOR encoding of AUTH_RESPONSE deny with 64-byte raw static signature (\u00a72.6, SEC-07)",
+    "input": {
+      "payload_type": "AUTH_RESPONSE",
+      "values": {
+        "1": 1,
+        "2": "0102030405060708090a0b0c0d0e0f10",
+        "3": "deny",
+        "4": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "expected": "a4010102500102030405060708090a0b0c0d0e0f10036464656e79045840aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "name": "cbor_payload_error",
+    "why": "Canonical CBOR encoding of ERROR payload with code and detail string (\u00a72.7)",
+    "input": {
+      "payload_type": "ERROR",
+      "values": {
+        "1": 1,
+        "2": "BAD_FRAME"
+      }
+    },
+    "expected": "a2010102694241445f4652414d45"
+  },
+  {
+    "name": "cbor_reject_non_minimal_int_uint8",
+    "why": "Rejection of integer 1 encoded in 2 bytes (0x1801) instead of 1 byte (0x01)",
+    "input": "1801",
+    "expected": "REJECT_NON_MINIMAL_INT"
+  },
+  {
+    "name": "cbor_reject_non_minimal_int_uint16",
+    "why": "Rejection of integer 24 encoded in 3 bytes (0x190018) instead of 2 bytes (0x1818)",
+    "input": "190018",
+    "expected": "REJECT_NON_MINIMAL_INT"
+  },
+  {
+    "name": "cbor_reject_non_minimal_int_uint32",
+    "why": "Rejection of integer 256 encoded in 5 bytes (0x1a00000100) instead of 3 bytes (0x190100)",
+    "input": "1a00000100",
+    "expected": "REJECT_NON_MINIMAL_INT"
+  },
+  {
+    "name": "cbor_reject_non_minimal_int_uint64",
+    "why": "Rejection of integer 65536 encoded in 9 bytes (0x1b0000000000010000) instead of 5 bytes",
+    "input": "1b0000000000010000",
+    "expected": "REJECT_NON_MINIMAL_INT"
+  },
+  {
+    "name": "cbor_reject_indefinite_array",
+    "why": "Rejection of indefinite-length array (0x9f ... 0xff)",
+    "input": "9f0102ff",
+    "expected": "REJECT_INDEFINITE_LENGTH"
+  },
+  {
+    "name": "cbor_reject_indefinite_map",
+    "why": "Rejection of indefinite-length map (0xbf ... 0xff)",
+    "input": "bf0102ff",
+    "expected": "REJECT_INDEFINITE_LENGTH"
+  },
+  {
+    "name": "cbor_reject_unsorted_map_keys",
+    "why": "Rejection of map keys not sorted in canonical length-first lexicographical order",
+    "input": "a202020101",
+    "expected": "REJECT_UNSORTED_KEYS"
+  },
+  {
+    "name": "cbor_reject_duplicate_map_keys",
+    "why": "Rejection of duplicate keys in a CBOR map",
+    "input": "a201010102",
+    "expected": "REJECT_DUPLICATE_KEYS"
+  },
+  {
+    "name": "cbor_reject_trailing_bytes",
+    "why": "Rejection of trailing unread bytes following a valid CBOR data item",
+    "input": "0102",
+    "expected": "REJECT_TRAILING_BYTES"
+  },
+  {
+    "name": "cbor_reject_truncated_data",
+    "why": "Rejection of truncated CBOR byte string data",
+    "input": "440102",
+    "expected": "REJECT_TRUNCATED"
+  }
+]

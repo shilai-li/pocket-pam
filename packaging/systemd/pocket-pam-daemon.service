@@ -1,0 +1,54 @@
+# PocketPAM protocol v2 root daemon (docs/protocol_v2.md §4.1, §12).
+# Timing values are §2's.
+
+[Unit]
+Description=PocketPAM authentication daemon
+After=local-fs.target
+# A sixth start within 300 s is refused and the unit stays failed; auth.sock
+# is then absent and every attempt falls back to the password (§3.6 rule 1).
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/lib/pocket-pam/pocket-pam-daemon
+Restart=on-failure
+RestartSec=1
+WatchdogSec=5
+TimeoutAbortSec=5
+# No core dumps: an abort must not write keys to disk (the daemon also makes
+# itself non-dumpable).
+LimitCORE=0
+UMask=0077
+# /run/pocket-pam goes away when the daemon stops, and auth.sock with it.
+RuntimeDirectory=pocket-pam
+RuntimeDirectoryMode=0755
+StateDirectory=pocket-pam
+StateDirectoryMode=0700
+# Confinement that leaves its duties intact: Unix sockets only (local
+# accounts; NSS over the network is not supported with this unit), and only
+# CAP_CHOWN, for transport.sock's group.
+CapabilityBoundingSet=CAP_CHOWN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/run/pocket-pam /var/lib/pocket-pam
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

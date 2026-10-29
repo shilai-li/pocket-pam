@@ -1,0 +1,22 @@
+[package]
+name = "auth_core"
+version = "0.1.0"
+edition = "2021"
+authors = ["PocketPAM Authors"]
+license = "MIT"
+description = "PocketPAM request state machine and authentication policy core"
+
+[dependencies]
+thiserror = "2.0"
+# Crypto for docs/protocol_v2.md §6.3 and §7.3, pinned exactly (ADR 0008
+# gate 1): RustCrypto crates, MIT OR Apache-2.0.
+sha2 = "=0.10.9"
+hkdf = "=0.12.4"
+p256 = { version = "=0.13.2", default-features = false, features = ["ecdsa", "std"] }
+# The Noise channel (§5, ADR 0008): snow 0.9.6, the version checked against
+# the T9 vectors (Apache-2.0 OR MIT).
+snow = "=0.9.6"
+zeroize = { version = "1", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+serde_json = "1.0"

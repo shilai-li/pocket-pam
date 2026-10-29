@@ -1,0 +1,82 @@
+[
+  {
+    "name": "kdf_transcript_hashes",
+    "why": "Running transcript hashes h_0..h_3 binding protocol, static keys, and handshake frames (\u00a72.3, SEC-04)",
+    "input": {
+      "host_static_pub": "020217e617f0b6443928278f96999e69a23a4f2c152bdf6d6cdf66e5b80282d4ed",
+      "phone_static_pub": "0351a7580833898ea1b183cbd7350a4099078c6ef1c1e18e970cd7683035f25e7d",
+      "hello_cbor": "a401010250dddddddddddddddddddddddddddddddd035821025b36890dacbd7c9a96bb74a1ee28b3d2d75b72e09a20ef25cf8e6fd8a9f0350d0458206666666666666666666666666666666666666666666666666666666666666666",
+      "hello_ack_cbor": "a4010102582103d65a93977caa3d1b081852ff57a79e465f1660577304baead505dd3a48589cf303582055555555555555555555555555555555555555555555555555555555555555550471776f726b73746174696f6e2e6c6f63616c"
+    },
+    "expected": {
+      "h_0": "79f598c92e09712ff9295d21298e8f2f69cfee7cc39ec7d68882701407b9d5d3",
+      "h_1": "1797179b981be961a86a7caf3d72eb1537e30da754ae3dc1614bd9b68aba60df",
+      "h_2": "d31b1d9979e063155a3f7e01062ae28aa32a3c10f95a86191d0c68b4dac01fee",
+      "h_3": "0998e304f95f31f0165286d31516d60b3ea6310ed0fdcdf3ffa3899a9dc6a32b"
+    }
+  },
+  {
+    "name": "kdf_host_derivation",
+    "test_only": true,
+    "why": "Test-only legacy v1 vector (synthetic fixed scalars; never use outside tests): derivation of IKM, salt, and session keys k_h2p and k_p2h by host from role-ordered 3DH and transcript hash (\u00a72.3, SEC-01)",
+    "input": {
+      "role": "host",
+      "host_static_priv": "1111111111111111111111111111111111111111111111111111111111111111",
+      "host_static_pub": "020217e617f0b6443928278f96999e69a23a4f2c152bdf6d6cdf66e5b80282d4ed",
+      "host_eph_priv": "2222222222222222222222222222222222222222222222222222222222222222",
+      "host_eph_pub": "03d65a93977caa3d1b081852ff57a79e465f1660577304baead505dd3a48589cf3",
+      "phone_static_pub": "0351a7580833898ea1b183cbd7350a4099078c6ef1c1e18e970cd7683035f25e7d",
+      "phone_eph_pub": "025b36890dacbd7c9a96bb74a1ee28b3d2d75b72e09a20ef25cf8e6fd8a9f0350d",
+      "transcript_hash": "0998e304f95f31f0165286d31516d60b3ea6310ed0fdcdf3ffa3899a9dc6a32b"
+    },
+    "expected": {
+      "ikm": "b019f997f1acd2a2e19a75c38f0f658a935b22db5960a5394216b466775c83ba5f1c591a4bba11bee0d5a2a642eef6385d59aab8d6a6f151d8d857e2e822a67fe2307aa1e29d7f77cc93c8e0dd3785b47ce4380e007108fbe76cef8a56bb6112",
+      "salt": "0998e304f95f31f0165286d31516d60b3ea6310ed0fdcdf3ffa3899a9dc6a32b",
+      "k_h2p": "50f1d3bb8d30131f667453d956a816e495bc597a9aea321c59875eb6c528487a",
+      "k_p2h": "83e9912ab176fb32f366bac46e1b20dab30cde26ee9c500afebc3033bff3f41e"
+    }
+  },
+  {
+    "name": "kdf_phone_derivation",
+    "test_only": true,
+    "why": "Test-only legacy v1 vector (synthetic fixed scalars; never use outside tests): derivation of IKM, salt, and session keys k_h2p and k_p2h by phone matching host derivation (\u00a72.3, SEC-01)",
+    "input": {
+      "role": "phone",
+      "phone_static_priv": "3333333333333333333333333333333333333333333333333333333333333333",
+      "phone_static_pub": "0351a7580833898ea1b183cbd7350a4099078c6ef1c1e18e970cd7683035f25e7d",
+      "phone_eph_priv": "4444444444444444444444444444444444444444444444444444444444444444",
+      "phone_eph_pub": "025b36890dacbd7c9a96bb74a1ee28b3d2d75b72e09a20ef25cf8e6fd8a9f0350d",
+      "host_static_pub": "020217e617f0b6443928278f96999e69a23a4f2c152bdf6d6cdf66e5b80282d4ed",
+      "host_eph_pub": "03d65a93977caa3d1b081852ff57a79e465f1660577304baead505dd3a48589cf3",
+      "transcript_hash": "0998e304f95f31f0165286d31516d60b3ea6310ed0fdcdf3ffa3899a9dc6a32b"
+    },
+    "expected": {
+      "ikm": "b019f997f1acd2a2e19a75c38f0f658a935b22db5960a5394216b466775c83ba5f1c591a4bba11bee0d5a2a642eef6385d59aab8d6a6f151d8d857e2e822a67fe2307aa1e29d7f77cc93c8e0dd3785b47ce4380e007108fbe76cef8a56bb6112",
+      "salt": "0998e304f95f31f0165286d31516d60b3ea6310ed0fdcdf3ffa3899a9dc6a32b",
+      "k_h2p": "50f1d3bb8d30131f667453d956a816e495bc597a9aea321c59875eb6c528487a",
+      "k_p2h": "83e9912ab176fb32f366bac46e1b20dab30cde26ee9c500afebc3033bff3f41e"
+    }
+  },
+  {
+    "name": "kdf_hkdf_expand_host_to_phone",
+    "why": "HKDF-SHA256 Expand with info='pocketpam-v1 host->phone' produces k_h2p",
+    "input": {
+      "ikm": "b019f997f1acd2a2e19a75c38f0f658a935b22db5960a5394216b466775c83ba5f1c591a4bba11bee0d5a2a642eef6385d59aab8d6a6f151d8d857e2e822a67fe2307aa1e29d7f77cc93c8e0dd3785b47ce4380e007108fbe76cef8a56bb6112",
+      "salt": "0998e304f95f31f0165286d31516d60b3ea6310ed0fdcdf3ffa3899a9dc6a32b",
+      "info": "pocketpam-v1 host->phone",
+      "length": 32
+    },
+    "expected": "50f1d3bb8d30131f667453d956a816e495bc597a9aea321c59875eb6c528487a"
+  },
+  {
+    "name": "kdf_hkdf_expand_phone_to_host",
+    "why": "HKDF-SHA256 Expand with info='pocketpam-v1 phone->host' produces k_p2h",
+    "input": {
+      "ikm": "b019f997f1acd2a2e19a75c38f0f658a935b22db5960a5394216b466775c83ba5f1c591a4bba11bee0d5a2a642eef6385d59aab8d6a6f151d8d857e2e822a67fe2307aa1e29d7f77cc93c8e0dd3785b47ce4380e007108fbe76cef8a56bb6112",
+      "salt": "0998e304f95f31f0165286d31516d60b3ea6310ed0fdcdf3ffa3899a9dc6a32b",
+      "info": "pocketpam-v1 phone->host",
+      "length": 32
+    },
+    "expected": "83e9912ab176fb32f366bac46e1b20dab30cde26ee9c500afebc3033bff3f41e"
+  }
+]

@@ -1,0 +1,6 @@
+/* pam_pocketpam_v3.so exports the PAM entry points only; the ppam3_* functions,
+ * including the test hooks, stay internal (docs/protocol_v2.md §3.6 rule 7). */
+{
+    global: pam_sm_*;
+    local: *;
+};

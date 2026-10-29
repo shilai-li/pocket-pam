@@ -1,0 +1,8 @@
+[workspace]
+members = [
+    "crates/auth_core",
+    "crates/daemon",
+    "crates/transport_codec",
+    "crates/transport_helper",
+]
+resolver = "2"

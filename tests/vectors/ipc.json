@@ -1,0 +1,62 @@
+[
+  {
+    "name": "ipc_request_valid",
+    "why": "Exact byte serialization of IPC request (magic, version, op=0x01, req_id, user='alice', service='sudo') (\u00a71.1)",
+    "input": {
+      "req_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "alice",
+      "service": "sudo"
+    },
+    "expected": "5050414d010100000102030405060708090a0b0c0d0e0f1000050004616c6963657375646f"
+  },
+  {
+    "name": "ipc_response_approved",
+    "why": "Exact byte serialization of IPC response status=0x00 APPROVED with display hint (\u00a71.2)",
+    "input": {
+      "status": 0,
+      "req_id": "0102030405060708090a0b0c0d0e0f10",
+      "msg": "Approved via phone"
+    },
+    "expected": "5050414d010000000102030405060708090a0b0c0d0e0f100012417070726f766564207669612070686f6e65"
+  },
+  {
+    "name": "ipc_response_denied",
+    "why": "Exact byte serialization of IPC response status=0x01 DENIED (\u00a71.2)",
+    "input": {
+      "status": 1,
+      "req_id": "0102030405060708090a0b0c0d0e0f10",
+      "msg": "Denied by user"
+    },
+    "expected": "5050414d010100000102030405060708090a0b0c0d0e0f10000e44656e6965642062792075736572"
+  },
+  {
+    "name": "ipc_response_unavailable",
+    "why": "Exact byte serialization of IPC response status=0x02 UNAVAILABLE (\u00a71.2)",
+    "input": {
+      "status": 2,
+      "req_id": "0102030405060708090a0b0c0d0e0f10",
+      "msg": "Device unreachable"
+    },
+    "expected": "5050414d010200000102030405060708090a0b0c0d0e0f10001244657669636520756e726561636861626c65"
+  },
+  {
+    "name": "ipc_response_no_enrollment",
+    "why": "Exact byte serialization of IPC response status=0x03 NO_ENROLLMENT (\u00a71.2)",
+    "input": {
+      "status": 3,
+      "req_id": "0102030405060708090a0b0c0d0e0f10",
+      "msg": "No enrolled device"
+    },
+    "expected": "5050414d010300000102030405060708090a0b0c0d0e0f1000124e6f20656e726f6c6c656420646576696365"
+  },
+  {
+    "name": "ipc_response_internal",
+    "why": "Exact byte serialization of IPC response status=0x04 INTERNAL (\u00a71.2)",
+    "input": {
+      "status": 4,
+      "req_id": "0102030405060708090a0b0c0d0e0f10",
+      "msg": "Internal error"
+    },
+    "expected": "5050414d010400000102030405060708090a0b0c0d0e0f10000e496e7465726e616c206572726f72"
+  }
+]

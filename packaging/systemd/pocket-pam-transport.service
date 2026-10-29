@@ -1,0 +1,41 @@
+# PocketPAM transport helper (docs/protocol_v2.md §9): unprivileged, holds no
+# keys, relays Noise messages between the phone (TCP on the LAN, found by
+# DNS-SD) and the daemon's transport.sock. The daemon trusts nothing it says.
+
+[Unit]
+Description=PocketPAM transport helper
+After=network-online.target pocket-pam-daemon.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/lib/pocket-pam/pocket-pam-transport
+User=pocket-pam-transport
+Group=pocket-pam-transport
+# The helper reconnects to the daemon after 1 s itself; this covers crashes.
+Restart=always
+RestartSec=1
+LimitCORE=0
+UMask=0077
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

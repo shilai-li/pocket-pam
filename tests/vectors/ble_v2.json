@@ -1,0 +1,115 @@
+{
+  "spec": "docs/protocol_v2.md revision 44, §9.3",
+  "generator": "tools/reference/generate_vectors_v2.py",
+  "notes": [
+    "The service data is what BlueZ reports for the UUID (the bytes after it); the AD structures are what the phone puts on the air, with the UUID reversed (Bluetooth Core order). The phone's platform builds the AD structures, so only service_data is consumed by implementations; the AD hex is reference.",
+    "A PSM is accepted only in 0x0080-0x00FF and only as exactly 2 bytes, big-endian."
+  ],
+  "service_uuid": "f997571b-730a-46cd-af84-91ca427168e4",
+  "service_uuid_air_order": "e4687142ca9184afcd460a731b5797f9",
+  "psm_min": 128,
+  "psm_max": 255,
+  "advertising_ad": "1107e4687142ca9184afcd460a731b5797f9",
+  "encode": [
+    {
+      "name": "psm_min",
+      "why": "the lowest dynamic LE PSM",
+      "psm": 128,
+      "service_data": "0080",
+      "scan_response_ad": "1321e4687142ca9184afcd460a731b5797f90080"
+    },
+    {
+      "name": "psm_typical",
+      "why": "a PSM in the middle of the range",
+      "psm": 165,
+      "service_data": "00a5",
+      "scan_response_ad": "1321e4687142ca9184afcd460a731b5797f900a5"
+    },
+    {
+      "name": "psm_max",
+      "why": "the highest dynamic LE PSM",
+      "psm": 255,
+      "service_data": "00ff",
+      "scan_response_ad": "1321e4687142ca9184afcd460a731b5797f900ff"
+    }
+  ],
+  "encode_rejected": [
+    {
+      "name": "psm_0",
+      "psm": 0,
+      "error": "psm_out_of_range"
+    },
+    {
+      "name": "psm_0x7f",
+      "psm": 127,
+      "error": "psm_out_of_range"
+    },
+    {
+      "name": "psm_0x100",
+      "psm": 256,
+      "error": "psm_out_of_range"
+    },
+    {
+      "name": "psm_0xffff",
+      "psm": 65535,
+      "error": "psm_out_of_range"
+    }
+  ],
+  "parse": [
+    {
+      "name": "psm_min",
+      "why": "the lowest dynamic LE PSM",
+      "service_data": "0080",
+      "psm": 128
+    },
+    {
+      "name": "psm_typical",
+      "why": "a PSM in the middle of the range",
+      "service_data": "00a5",
+      "psm": 165
+    },
+    {
+      "name": "psm_max",
+      "why": "the highest dynamic LE PSM",
+      "service_data": "00ff",
+      "psm": 255
+    }
+  ],
+  "parse_rejected": [
+    {
+      "name": "empty",
+      "service_data": "",
+      "error": "bad_length"
+    },
+    {
+      "name": "one_byte",
+      "service_data": "80",
+      "error": "bad_length"
+    },
+    {
+      "name": "three_bytes",
+      "service_data": "008000",
+      "error": "bad_length"
+    },
+    {
+      "name": "below_range",
+      "service_data": "007f",
+      "error": "psm_out_of_range"
+    },
+    {
+      "name": "above_range",
+      "service_data": "0100",
+      "error": "psm_out_of_range"
+    },
+    {
+      "name": "zero",
+      "service_data": "0000",
+      "error": "psm_out_of_range"
+    },
+    {
+      "name": "little_endian_psm",
+      "service_data": "a500",
+      "error": "psm_out_of_range"
+    }
+  ]
+}

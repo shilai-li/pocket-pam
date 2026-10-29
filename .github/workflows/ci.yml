@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust test & clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Run workspace tests
+        run: cargo test --workspace
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  pam:
+    name: C PAM module
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc make libpam0g-dev
+      - name: Build and test PAM module
+        run: make -C pam clean && make -C pam && make -C pam test
+
+  python:
+    name: Python reference & vectors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test dependencies
+        run: python3 -m pip install --upgrade cryptography
+      - name: Run Python unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Verify protocol v2 vectors
+        run: python3 tools/reference/generate_vectors_v2.py --check
+      - name: Verify Noise v2 vectors
+        run: python3 tools/reference/generate_noise_vectors_v2.py --check
+
+  android:
+    name: Android core unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          fi
+      - name: Fetch java-noise
+        run: android/fetch_java_noise.sh
+      - name: Run Android :core unit tests
+        working-directory: android
+        run: ./gradlew :core:test

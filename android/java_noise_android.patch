@@ -1,0 +1,44 @@
+diff --git i/src/main/java/com/eatthepath/noise/CipherState.java w/src/main/java/com/eatthepath/noise/CipherState.java
+index b352a1d..11f12d8 100644
+--- i/src/main/java/com/eatthepath/noise/CipherState.java
++++ w/src/main/java/com/eatthepath/noise/CipherState.java
+@@ -51,7 +51,7 @@ class CipherState {
+       throw new AssertionError(e);
+     }
+ 
+-    return plaintext.flip();
++    return (ByteBuffer) plaintext.flip();
+   }
+ 
+   public int decrypt(@Nullable final byte[] associatedData, final ByteBuffer ciphertext, final ByteBuffer plaintext)
+@@ -123,7 +123,7 @@ class CipherState {
+       throw new AssertionError(e);
+     }
+ 
+-    return ciphertext.flip();
++    return (ByteBuffer) ciphertext.flip();
+   }
+ 
+   public int encrypt(@Nullable final byte[] associatedData, final ByteBuffer plaintext, final ByteBuffer ciphertext) throws ShortBufferException {
+diff --git i/src/main/java/com/eatthepath/noise/NoiseHandshake.java w/src/main/java/com/eatthepath/noise/NoiseHandshake.java
+index fe56737..8c2ac58 100644
+--- i/src/main/java/com/eatthepath/noise/NoiseHandshake.java
++++ w/src/main/java/com/eatthepath/noise/NoiseHandshake.java
+@@ -810,7 +810,7 @@ public class NoiseHandshake {
+       throw new AssertionError(e);
+     }
+ 
+-    return message.flip();
++    return (ByteBuffer) message.flip();
+   }
+ 
+   /**
+@@ -1053,7 +1053,7 @@ public class NoiseHandshake {
+       throw new AssertionError(e);
+     }
+ 
+-    return payload.flip();
++    return (ByteBuffer) payload.flip();
+   }
+ 
+   /**

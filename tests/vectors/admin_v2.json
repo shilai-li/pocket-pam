@@ -1,0 +1,1167 @@
+{
+  "spec": "docs/protocol_v2.md revision 44, §7.2",
+  "generator": "tools/reference/generate_vectors_v2.py",
+  "notes": [
+    "A frame is len:u16 (big-endian, 1-2048) and one canonical CBOR map with the §6.1 rules; key 0 is the type.",
+    "Decoders check, in order: header, len range, body present, strict CBOR, a map with a type, a known type, the direction, keys, values; the error names the first failing check.",
+    "Sequences are the daemon's view of ctl frame positions only: each ctl step's expect is accept, admin_error (answered with FAILED(8), after which nothing more is processed), or closed (after the final frame or an admin error). The daemon's own frames and outcomes come from the enrollment transaction (crates/daemon/tests/enrollment.rs)."
+  ],
+  "frames_valid": [
+    {
+      "name": "enroll_start",
+      "why": "ENROLL_START",
+      "from_ctl": true,
+      "type": "ENROLL_START",
+      "fields": {
+        "account": "alice"
+      },
+      "bytes": "000aa200010165616c696365"
+    },
+    {
+      "name": "enroll_start_256",
+      "why": "account of 256 bytes",
+      "from_ctl": true,
+      "type": "ENROLL_START",
+      "fields": {
+        "account": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "bytes": "0107a200010179010061616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+    },
+    {
+      "name": "enroll_start_unicode",
+      "why": "non-ASCII account",
+      "from_ctl": true,
+      "type": "ENROLL_START",
+      "fields": {
+        "account": "josé"
+      },
+      "bytes": "000aa2000101656a6f73c3a9"
+    },
+    {
+      "name": "enroll_code",
+      "why": "ENROLL_CODE",
+      "from_ctl": true,
+      "type": "ENROLL_CODE",
+      "fields": {
+        "code": "012345"
+      },
+      "bytes": "000ba200020166303132333435"
+    },
+    {
+      "name": "cancel",
+      "why": "CANCEL",
+      "from_ctl": true,
+      "type": "CANCEL",
+      "fields": {},
+      "bytes": "0003a10003"
+    },
+    {
+      "name": "revoke",
+      "why": "REVOKE",
+      "from_ctl": true,
+      "type": "REVOKE",
+      "fields": {
+        "account": "alice"
+      },
+      "bytes": "000aa200040165616c696365"
+    },
+    {
+      "name": "status",
+      "why": "STATUS",
+      "from_ctl": true,
+      "type": "STATUS",
+      "fields": {
+        "account": "alice"
+      },
+      "bytes": "000aa200050165616c696365"
+    },
+    {
+      "name": "invitation",
+      "why": "INVITATION",
+      "from_ctl": false,
+      "type": "INVITATION",
+      "fields": {
+        "qr": "PPAM2:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "expires_in_s": 120
+      },
+      "bytes": "0074a300188101786a5050414d323a41414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141021878"
+    },
+    {
+      "name": "invitation_qr_1024",
+      "why": "qr of 1024 bytes",
+      "from_ctl": false,
+      "type": "INVITATION",
+      "fields": {
+        "qr": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+        "expires_in_s": 1
+      },
+      "bytes": "040aa300188101790400505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050500201"
+    },
+    {
+      "name": "code_needed",
+      "why": "CODE_NEEDED",
+      "from_ctl": false,
+      "type": "CODE_NEEDED",
+      "fields": {
+        "device_label": "Pixel"
+      },
+      "bytes": "000ba20018820165506978656c"
+    },
+    {
+      "name": "code_needed_empty",
+      "why": "empty device_label",
+      "from_ctl": false,
+      "type": "CODE_NEEDED",
+      "fields": {
+        "device_label": ""
+      },
+      "bytes": "0006a20018820160"
+    },
+    {
+      "name": "code_needed_label_64",
+      "why": "device_label of 64 bytes in two-byte characters",
+      "from_ctl": false,
+      "type": "CODE_NEEDED",
+      "fields": {
+        "device_label": "éééééééééééééééééééééééééééééééé"
+      },
+      "bytes": "0047a2001882017840c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9"
+    },
+    {
+      "name": "done",
+      "why": "DONE",
+      "from_ctl": false,
+      "type": "DONE",
+      "fields": {
+        "outcome": 7
+      },
+      "bytes": "0006a20018830107"
+    },
+    {
+      "name": "failed",
+      "why": "FAILED",
+      "from_ctl": false,
+      "type": "FAILED",
+      "fields": {
+        "code": 10
+      },
+      "bytes": "0006a2001884010a"
+    }
+  ],
+  "frames_invalid": [
+    {
+      "name": "empty",
+      "why": "no header",
+      "from_ctl": true,
+      "bytes": "",
+      "error": "truncated"
+    },
+    {
+      "name": "half_header",
+      "why": "one header byte",
+      "from_ctl": true,
+      "bytes": "00",
+      "error": "truncated"
+    },
+    {
+      "name": "len_zero",
+      "why": "len 0",
+      "from_ctl": true,
+      "bytes": "0000",
+      "error": "bad_length"
+    },
+    {
+      "name": "len_2049",
+      "why": "len above 2048, rejected before the body is read",
+      "from_ctl": true,
+      "bytes": "0801",
+      "error": "too_large"
+    },
+    {
+      "name": "short_body",
+      "why": "len says one more byte than present",
+      "from_ctl": true,
+      "bytes": "000aa200010165616c6963",
+      "error": "truncated"
+    },
+    {
+      "name": "not_canonical",
+      "why": "a non-shortest integer inside",
+      "from_ctl": true,
+      "bytes": "0004a1001801",
+      "error": "non_shortest"
+    },
+    {
+      "name": "body_trailing",
+      "why": "len covers a byte after the map",
+      "from_ctl": true,
+      "bytes": "000ba200010165616c69636500",
+      "error": "trailing_bytes"
+    },
+    {
+      "name": "bidi_account",
+      "why": "account with U+202E",
+      "from_ctl": true,
+      "bytes": "000da200010168616ce280ae696365",
+      "error": "bad_text"
+    },
+    {
+      "name": "not_a_map",
+      "why": "an array",
+      "from_ctl": true,
+      "bytes": "00028101",
+      "error": "not_a_map"
+    },
+    {
+      "name": "unknown_type",
+      "why": "type 0x06",
+      "from_ctl": true,
+      "bytes": "0003a10006",
+      "error": "unknown_type"
+    },
+    {
+      "name": "unknown_type_0x85",
+      "why": "type 0x85",
+      "from_ctl": false,
+      "bytes": "0004a1001885",
+      "error": "unknown_type"
+    },
+    {
+      "name": "wrong_direction_to_daemon",
+      "why": "DONE sent by ctl",
+      "from_ctl": true,
+      "bytes": "0006a20018830101",
+      "error": "wrong_direction"
+    },
+    {
+      "name": "wrong_direction_to_ctl",
+      "why": "REVOKE sent by the daemon",
+      "from_ctl": false,
+      "bytes": "000aa200040165616c696365",
+      "error": "wrong_direction"
+    },
+    {
+      "name": "missing_account",
+      "why": "ENROLL_START without account",
+      "from_ctl": true,
+      "bytes": "0003a10001",
+      "error": "missing_key"
+    },
+    {
+      "name": "extra_key",
+      "why": "CANCEL with key 1",
+      "from_ctl": true,
+      "bytes": "0005a200030100",
+      "error": "unknown_key"
+    },
+    {
+      "name": "account_empty",
+      "why": "empty account",
+      "from_ctl": true,
+      "bytes": "0005a200010160",
+      "error": "bad_value"
+    },
+    {
+      "name": "account_257",
+      "why": "account of 257 bytes",
+      "from_ctl": true,
+      "bytes": "0108a20001017901016161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+      "error": "bad_value"
+    },
+    {
+      "name": "account_bytes",
+      "why": "account as a byte string",
+      "from_ctl": true,
+      "bytes": "000aa200050145616c696365",
+      "error": "bad_value"
+    },
+    {
+      "name": "code_5_digits",
+      "why": "12345",
+      "from_ctl": true,
+      "bytes": "000aa2000201653132333435",
+      "error": "bad_value"
+    },
+    {
+      "name": "code_7_digits",
+      "why": "1234567",
+      "from_ctl": true,
+      "bytes": "000ca20002016731323334353637",
+      "error": "bad_value"
+    },
+    {
+      "name": "code_letter",
+      "why": "12a456",
+      "from_ctl": true,
+      "bytes": "000ba200020166313261343536",
+      "error": "bad_value"
+    },
+    {
+      "name": "code_fullwidth",
+      "why": "fullwidth digits",
+      "from_ctl": true,
+      "bytes": "0017a200020172efbc91efbc92efbc93efbc94efbc95efbc96",
+      "error": "bad_value"
+    },
+    {
+      "name": "code_as_integer",
+      "why": "code as an integer",
+      "from_ctl": true,
+      "bytes": "0009a20002011a0001e240",
+      "error": "bad_value"
+    },
+    {
+      "name": "qr_1025",
+      "why": "qr of 1025 bytes",
+      "from_ctl": false,
+      "bytes": "040ba30018810179040150505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050500201",
+      "error": "bad_value"
+    },
+    {
+      "name": "qr_non_ascii",
+      "why": "qr with a non-ASCII character",
+      "from_ctl": false,
+      "bytes": "0010a300188101685050414d323ac3a90201",
+      "error": "bad_value"
+    },
+    {
+      "name": "expires_0",
+      "why": "expires_in_s 0",
+      "from_ctl": false,
+      "bytes": "000fa300188101675050414d323a410200",
+      "error": "bad_value"
+    },
+    {
+      "name": "expires_121",
+      "why": "expires_in_s 121",
+      "from_ctl": false,
+      "bytes": "0010a300188101675050414d323a41021879",
+      "error": "bad_value"
+    },
+    {
+      "name": "label_65",
+      "why": "device_label of 65 bytes",
+      "from_ctl": false,
+      "bytes": "0048a20018820178416464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464",
+      "error": "bad_value"
+    },
+    {
+      "name": "done_8",
+      "why": "DONE outcome 8",
+      "from_ctl": false,
+      "bytes": "0006a20018830108",
+      "error": "bad_value"
+    },
+    {
+      "name": "failed_11",
+      "why": "FAILED code 11",
+      "from_ctl": false,
+      "bytes": "0006a2001884010b",
+      "error": "bad_value"
+    },
+    {
+      "name": "failed_0",
+      "why": "FAILED code 0",
+      "from_ctl": false,
+      "bytes": "0006a20018840100",
+      "error": "bad_value"
+    },
+    {
+      "name": "len_1",
+      "why": "len 1 passes the length check (then no type)",
+      "from_ctl": true,
+      "bytes": "0001a0",
+      "error": "not_a_map"
+    },
+    {
+      "name": "len_2048",
+      "why": "len 2048 passes the length check (then an unknown key)",
+      "from_ctl": true,
+      "bytes": "0800a20003015907f900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "error": "unknown_key"
+    },
+    {
+      "name": "done_0",
+      "why": "DONE outcome 0",
+      "from_ctl": false,
+      "bytes": "0006a20018830100",
+      "error": "bad_value"
+    },
+    {
+      "name": "map_without_type",
+      "why": "a map without key 0",
+      "from_ctl": true,
+      "bytes": "0008a10165616c696365",
+      "error": "not_a_map"
+    },
+    {
+      "name": "type_as_text",
+      "why": "type is text",
+      "from_ctl": true,
+      "bytes": "0009a1006643414e43454c",
+      "error": "unknown_type"
+    },
+    {
+      "name": "label_65_multibyte",
+      "why": "device_label of 65 bytes, 33 characters",
+      "from_ctl": false,
+      "bytes": "0048a2001882017841c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a961",
+      "error": "bad_value"
+    },
+    {
+      "name": "cbor_before_direction",
+      "why": "DONE from ctl, with a non-shortest outcome: CBOR is checked first",
+      "from_ctl": true,
+      "bytes": "0007a2001883011801",
+      "error": "non_shortest"
+    },
+    {
+      "name": "direction_before_fields",
+      "why": "DONE from ctl without outcome: the direction is checked first",
+      "from_ctl": true,
+      "bytes": "0004a1001883",
+      "error": "wrong_direction"
+    },
+    {
+      "name": "type_before_fields",
+      "why": "an unknown type with extra keys",
+      "from_ctl": true,
+      "bytes": "0005a200060700",
+      "error": "unknown_type"
+    },
+    {
+      "name": "cbor_trailing_bytes",
+      "why": "framed: one item followed by a byte",
+      "from_ctl": true,
+      "bytes": "0004a1010100",
+      "error": "trailing_bytes"
+    },
+    {
+      "name": "cbor_unsorted_keys",
+      "why": "framed: key 2 before key 1",
+      "from_ctl": true,
+      "bytes": "0005a202010102",
+      "error": "unsorted_keys"
+    },
+    {
+      "name": "cbor_duplicate_key",
+      "why": "framed: key 1 twice",
+      "from_ctl": true,
+      "bytes": "0005a201010102",
+      "error": "duplicate_key"
+    },
+    {
+      "name": "cbor_non_shortest_uint",
+      "why": "framed: 5 in a one-byte argument",
+      "from_ctl": true,
+      "bytes": "0004a1011805",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_uint16",
+      "why": "framed: 255 in a two-byte argument",
+      "from_ctl": true,
+      "bytes": "0005a1011900ff",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_length",
+      "why": "framed: bstr length 1 in a one-byte argument",
+      "from_ctl": true,
+      "bytes": "0005a101580100",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_key",
+      "why": "framed: key 1 in a one-byte argument",
+      "from_ctl": true,
+      "bytes": "0004a1180101",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_indefinite_map",
+      "why": "framed: indefinite-length map",
+      "from_ctl": true,
+      "bytes": "0004bf0101ff",
+      "error": "indefinite_length"
+    },
+    {
+      "name": "cbor_indefinite_bstr",
+      "why": "framed: indefinite-length byte string",
+      "from_ctl": true,
+      "bytes": "0006a1015f4100ff",
+      "error": "indefinite_length"
+    },
+    {
+      "name": "cbor_indefinite_array",
+      "why": "framed: indefinite-length array",
+      "from_ctl": true,
+      "bytes": "0004a1019fff",
+      "error": "indefinite_length"
+    },
+    {
+      "name": "cbor_tag",
+      "why": "framed: tag 1 (epoch time)",
+      "from_ctl": true,
+      "bytes": "0008a101c11a00000000",
+      "error": "tag"
+    },
+    {
+      "name": "cbor_float_half",
+      "why": "framed: half-precision float",
+      "from_ctl": true,
+      "bytes": "0005a101f93c00",
+      "error": "float_or_simple"
+    },
+    {
+      "name": "cbor_float_single",
+      "why": "framed: single-precision float",
+      "from_ctl": true,
+      "bytes": "0007a101fa3f800000",
+      "error": "float_or_simple"
+    },
+    {
+      "name": "cbor_float_double",
+      "why": "framed: double-precision float",
+      "from_ctl": true,
+      "bytes": "000ba101fb3ff0000000000000",
+      "error": "float_or_simple"
+    },
+    {
+      "name": "cbor_simple_false",
+      "why": "framed: false",
+      "from_ctl": true,
+      "bytes": "0003a101f4",
+      "error": "float_or_simple"
+    },
+    {
+      "name": "cbor_simple_true",
+      "why": "framed: true",
+      "from_ctl": true,
+      "bytes": "0003a101f5",
+      "error": "float_or_simple"
+    },
+    {
+      "name": "cbor_simple_null",
+      "why": "framed: null",
+      "from_ctl": true,
+      "bytes": "0003a101f6",
+      "error": "float_or_simple"
+    },
+    {
+      "name": "cbor_simple_undefined",
+      "why": "framed: undefined",
+      "from_ctl": true,
+      "bytes": "0003a101f7",
+      "error": "float_or_simple"
+    },
+    {
+      "name": "cbor_simple_small",
+      "why": "framed: simple value 0",
+      "from_ctl": true,
+      "bytes": "0003a101e0",
+      "error": "float_or_simple"
+    },
+    {
+      "name": "cbor_reserved_info",
+      "why": "framed: additional information 28",
+      "from_ctl": true,
+      "bytes": "0003a1011c",
+      "error": "reserved_additional_info"
+    },
+    {
+      "name": "cbor_invalid_utf8",
+      "why": "framed: 0xFF in a text string",
+      "from_ctl": true,
+      "bytes": "0004a10161ff",
+      "error": "invalid_utf8"
+    },
+    {
+      "name": "cbor_overlong_utf8",
+      "why": "framed: overlong encoding of '/'",
+      "from_ctl": true,
+      "bytes": "0005a10162c0af",
+      "error": "invalid_utf8"
+    },
+    {
+      "name": "cbor_surrogate_utf8",
+      "why": "framed: UTF-8-encoded surrogate U+D800",
+      "from_ctl": true,
+      "bytes": "0006a10163eda080",
+      "error": "invalid_utf8"
+    },
+    {
+      "name": "cbor_text_c0",
+      "why": "framed: U+0001 in a text string",
+      "from_ctl": true,
+      "bytes": "0004a1016101",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_lf",
+      "why": "framed: LF is C0 and not allowed in wire text",
+      "from_ctl": true,
+      "bytes": "0004a101610a",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_tab",
+      "why": "framed: TAB",
+      "from_ctl": true,
+      "bytes": "0004a1016109",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_del",
+      "why": "framed: DEL",
+      "from_ctl": true,
+      "bytes": "0004a101617f",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_c1",
+      "why": "framed: U+0085",
+      "from_ctl": true,
+      "bytes": "0005a10162c285",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_bidi_rlo",
+      "why": "framed: U+202E right-to-left override",
+      "from_ctl": true,
+      "bytes": "0006a10163e280ae",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_bidi_isolate",
+      "why": "framed: U+2066 left-to-right isolate",
+      "from_ctl": true,
+      "bytes": "0006a10163e281a6",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_replacement_char",
+      "why": "framed: U+FFFD",
+      "from_ctl": true,
+      "bytes": "0006a10163efbfbd",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_key_text",
+      "why": "framed: text key",
+      "from_ctl": true,
+      "bytes": "0004a1616101",
+      "error": "bad_key_type"
+    },
+    {
+      "name": "cbor_key_negative",
+      "why": "framed: negative integer key",
+      "from_ctl": true,
+      "bytes": "0003a12001",
+      "error": "bad_key_type"
+    },
+    {
+      "name": "cbor_key_bytes",
+      "why": "framed: byte-string key",
+      "from_ctl": true,
+      "bytes": "0004a1410001",
+      "error": "bad_key_type"
+    },
+    {
+      "name": "cbor_too_deep",
+      "why": "framed: map in array in map (depth 3)",
+      "from_ctl": true,
+      "bytes": "0006a10181a10101",
+      "error": "too_deep"
+    },
+    {
+      "name": "cbor_too_deep_arrays",
+      "why": "framed: array in array in map",
+      "from_ctl": true,
+      "bytes": "0005a101818100",
+      "error": "too_deep"
+    },
+    {
+      "name": "cbor_truncated_map",
+      "why": "framed: map of 2 with one pair",
+      "from_ctl": true,
+      "bytes": "0003a20101",
+      "error": "truncated"
+    },
+    {
+      "name": "cbor_truncated_bstr",
+      "why": "framed: bstr length 32 with no bytes",
+      "from_ctl": true,
+      "bytes": "0004a1015820",
+      "error": "truncated"
+    },
+    {
+      "name": "cbor_truncated_head",
+      "why": "framed: one-byte argument missing",
+      "from_ctl": true,
+      "bytes": "0003a10118",
+      "error": "truncated"
+    },
+    {
+      "name": "cbor_non_shortest_text_length",
+      "why": "framed: text length 1 in a one-byte argument",
+      "from_ctl": true,
+      "bytes": "0005a101780161",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_map_length",
+      "why": "framed: map length 1 in a one-byte argument",
+      "from_ctl": true,
+      "bytes": "0004b8010101",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_array_length",
+      "why": "framed: array length 1 in a one-byte argument",
+      "from_ctl": true,
+      "bytes": "0005a101980101",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_indefinite_text",
+      "why": "framed: indefinite-length text string",
+      "from_ctl": true,
+      "bytes": "0006a1017f6161ff",
+      "error": "indefinite_length"
+    },
+    {
+      "name": "cbor_nested_tag",
+      "why": "framed: tag on a value inside the map",
+      "from_ctl": true,
+      "bytes": "0004a101c101",
+      "error": "tag"
+    },
+    {
+      "name": "cbor_text_c1_first",
+      "why": "framed: U+0080, first C1",
+      "from_ctl": true,
+      "bytes": "0005a10162c280",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_c1_last",
+      "why": "framed: U+009F, last C1",
+      "from_ctl": true,
+      "bytes": "0005a10162c29f",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_bidi_lre",
+      "why": "framed: U+202A, first of the embedding range",
+      "from_ctl": true,
+      "bytes": "0006a10163e280aa",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_text_bidi_pdi",
+      "why": "framed: U+2069, last of the isolate range",
+      "from_ctl": true,
+      "bytes": "0006a10163e281a9",
+      "error": "bad_text"
+    },
+    {
+      "name": "cbor_non_shortest_negative",
+      "why": "framed: -1 in a one-byte argument",
+      "from_ctl": true,
+      "bytes": "0004a1013800",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_uint32",
+      "why": "framed: 5 in a four-byte argument",
+      "from_ctl": true,
+      "bytes": "0007a1011a00000005",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_uint64",
+      "why": "framed: 5 in an eight-byte argument",
+      "from_ctl": true,
+      "bytes": "000ba1011b0000000000000005",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_bstr_length16",
+      "why": "framed: bstr length 1 in a two-byte argument",
+      "from_ctl": true,
+      "bytes": "0006a101590001ff",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_bstr_length32",
+      "why": "framed: bstr length 1 in a four-byte argument",
+      "from_ctl": true,
+      "bytes": "0008a1015a00000001ff",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_text_length16",
+      "why": "framed: text length 1 in a two-byte argument",
+      "from_ctl": true,
+      "bytes": "0006a10179000161",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_text_length32",
+      "why": "framed: text length 1 in a four-byte argument",
+      "from_ctl": true,
+      "bytes": "0008a1017a0000000161",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_array_length16",
+      "why": "framed: array length 1 in a two-byte argument",
+      "from_ctl": true,
+      "bytes": "0006a10199000101",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_non_shortest_map_length16",
+      "why": "framed: map length 1 in a two-byte argument",
+      "from_ctl": true,
+      "bytes": "0005b900010101",
+      "error": "non_shortest"
+    },
+    {
+      "name": "cbor_simple_extended",
+      "why": "framed: extended simple value 32",
+      "from_ctl": true,
+      "bytes": "0004a101f820",
+      "error": "float_or_simple"
+    }
+  ],
+  "sequences": [
+    {
+      "name": "enroll_full",
+      "why": "ENROLL_START, INVITATION, CODE_NEEDED, ENROLL_CODE, DONE",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "INVITATION"
+        },
+        {
+          "from": "daemon",
+          "type": "CODE_NEEDED"
+        },
+        {
+          "from": "ctl",
+          "type": "ENROLL_CODE",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "DONE"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "closed"
+        }
+      ]
+    },
+    {
+      "name": "code_before_code_needed",
+      "why": "ENROLL_CODE before CODE_NEEDED",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "INVITATION"
+        },
+        {
+          "from": "ctl",
+          "type": "ENROLL_CODE",
+          "expect": "admin_error"
+        }
+      ]
+    },
+    {
+      "name": "second_code",
+      "why": "a second ENROLL_CODE",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "INVITATION"
+        },
+        {
+          "from": "daemon",
+          "type": "CODE_NEEDED"
+        },
+        {
+          "from": "ctl",
+          "type": "ENROLL_CODE",
+          "expect": "accept"
+        },
+        {
+          "from": "ctl",
+          "type": "ENROLL_CODE",
+          "expect": "admin_error"
+        }
+      ]
+    },
+    {
+      "name": "cancel_before_invitation",
+      "why": "CANCEL straight after ENROLL_START",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "DONE"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "closed"
+        }
+      ]
+    },
+    {
+      "name": "cancel_after_code_needed",
+      "why": "CANCEL after CODE_NEEDED",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "INVITATION"
+        },
+        {
+          "from": "daemon",
+          "type": "CODE_NEEDED"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "DONE"
+        }
+      ]
+    },
+    {
+      "name": "cancel_after_code",
+      "why": "CANCEL after ENROLL_CODE, before the final frame",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "INVITATION"
+        },
+        {
+          "from": "daemon",
+          "type": "CODE_NEEDED"
+        },
+        {
+          "from": "ctl",
+          "type": "ENROLL_CODE",
+          "expect": "accept"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "DONE"
+        }
+      ]
+    },
+    {
+      "name": "second_operation",
+      "why": "a second ENROLL_START on one connection",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "INVITATION"
+        },
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "admin_error"
+        }
+      ]
+    },
+    {
+      "name": "revoke_then_frame",
+      "why": "any frame after REVOKE",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "REVOKE",
+          "expect": "accept"
+        },
+        {
+          "from": "ctl",
+          "type": "STATUS",
+          "expect": "admin_error"
+        }
+      ]
+    },
+    {
+      "name": "status_then_cancel",
+      "why": "CANCEL is not an operation of its own",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "STATUS",
+          "expect": "accept"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "admin_error"
+        }
+      ]
+    },
+    {
+      "name": "first_frame_code",
+      "why": "ENROLL_CODE as the first frame",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_CODE",
+          "expect": "admin_error"
+        }
+      ]
+    },
+    {
+      "name": "first_frame_cancel",
+      "why": "CANCEL as the first frame",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "admin_error"
+        }
+      ]
+    },
+    {
+      "name": "after_failed",
+      "why": "nothing is processed after FAILED",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "REVOKE",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "FAILED"
+        },
+        {
+          "from": "ctl",
+          "type": "REVOKE",
+          "expect": "closed"
+        }
+      ]
+    },
+    {
+      "name": "after_admin_error",
+      "why": "after an admin error nothing more is processed",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "INVITATION"
+        },
+        {
+          "from": "ctl",
+          "type": "STATUS",
+          "expect": "admin_error"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "closed"
+        },
+        {
+          "from": "ctl",
+          "type": "ENROLL_CODE",
+          "expect": "closed"
+        }
+      ]
+    },
+    {
+      "name": "after_cancel_done",
+      "why": "after CANCEL and its DONE nothing more is processed",
+      "steps": [
+        {
+          "from": "ctl",
+          "type": "ENROLL_START",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "INVITATION"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "accept"
+        },
+        {
+          "from": "daemon",
+          "type": "DONE"
+        },
+        {
+          "from": "ctl",
+          "type": "ENROLL_CODE",
+          "expect": "closed"
+        },
+        {
+          "from": "ctl",
+          "type": "CANCEL",
+          "expect": "closed"
+        }
+      ]
+    }
+  ]
+}

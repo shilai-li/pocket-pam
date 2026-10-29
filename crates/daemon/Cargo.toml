@@ -1,0 +1,33 @@
+[package]
+name = "daemon"
+version = "0.1.0"
+edition = "2021"
+authors = ["PocketPAM Authors"]
+license = "MIT"
+description = "PocketPAM host authentication daemon"
+
+[[bin]]
+name = "pocket-pam-daemon"
+path = "src/bin/pocket_pam_daemon.rs"
+
+[[bin]]
+name = "pocket-pam-ctl"
+path = "src/bin/pocket_pam_ctl.rs"
+
+[dependencies]
+auth_core = { path = "../auth_core" }
+transport_codec = { path = "../transport_codec" }
+sha2 = "=0.10.9"
+zeroize = { version = "1", default-features = false, features = ["alloc"] }
+# The enrollment QR code on the terminal (§7.3); no default features, no dependencies.
+qrcode = { version = "=0.14.1", default-features = false }
+tokio = { version = "1.40", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros", "signal"] }
+libc = "0.2"
+thiserror = "2.0"
+async-trait = "0.1"
+
+[dev-dependencies]
+serde_json = "1.0"
+tempfile = "3.10"
+# The simulated phone in tests/engine.rs signs with fresh P-256 keys.
+p256 = { version = "=0.13.2", default-features = false, features = ["ecdsa", "std"] }

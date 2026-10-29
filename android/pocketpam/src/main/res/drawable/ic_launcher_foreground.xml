@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launcher icon foreground: a mint pocket with a stitched hem and a check.
+  108 x 108 dp; launchers show the central 72 dp, in their own shape.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#4FE0AE"
+        android:pathData="M39.5,36H68.5C70.43,36 72,37.57 72,39.5V56C72,66.5 64,73.5 54,77C44,73.5 36,66.5 36,56V39.5C36,37.57 37.57,36 39.5,36Z" />
+    <path
+        android:pathData="M41,43h1.8M45.8,43h1.8M50.6,43h1.8M55.4,43h1.8M60.2,43h1.8M65,43h1.8"
+        android:strokeAlpha="0.5"
+        android:strokeColor="#13161C"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <path
+        android:pathData="M46,57L52,63L63,51.5"
+        android:strokeColor="#13161C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5" />
+</vector>

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "auth_request_signing_input",
+    "why": "Constructs signing_input = b'PocketPAM-approval-v1\\x00' || canonical_cbor(AUTH_REQUEST payload) (\u00a72.6)",
+    "input": {
+      "prefix": "506f636b657450414d2d617070726f76616c2d763100",
+      "auth_request_payload_cbor": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0b5820ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    "expected": "506f636b657450414d2d617070726f76616c2d763100ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0b5820ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  {
+    "name": "approval_signature_known_good_raw",
+    "why": "Known-good ECDSA P-256 SHA-256 approval signature over signing_input in raw 64-byte format",
+    "input": {
+      "approval_pub": "02e45054eb5b1abd976650f7f395bf51d0d8dd193e0174e7a14a1c8c127fbdf2db",
+      "auth_request_payload_cbor": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0b5820ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "signature_raw": "036885e595b39a8eb4140ad045f5198044fe4a64234faa815ea14af5ab14cb331b4a164e56a970818b0040295ff297f98334328515627be4640c45f992a4815b"
+    },
+    "expected": "VALID"
+  },
+  {
+    "name": "approval_signature_known_good_der",
+    "why": "Known-good approval signature converted to/from Android Keystore DER representation",
+    "input": {
+      "approval_pub": "02e45054eb5b1abd976650f7f395bf51d0d8dd193e0174e7a14a1c8c127fbdf2db",
+      "auth_request_payload_cbor": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0b5820ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "signature_der": "30440220036885e595b39a8eb4140ad045f5198044fe4a64234faa815ea14af5ab14cb3302201b4a164e56a970818b0040295ff297f98334328515627be4640c45f992a4815b"
+    },
+    "expected": "VALID"
+  },
+  {
+    "name": "denial_signature_known_good_raw",
+    "why": "Known-good ECDSA P-256 SHA-256 denial signature signed by phone static key (\u00a72.6, SEC-07)",
+    "input": {
+      "phone_static_pub": "0351a7580833898ea1b183cbd7350a4099078c6ef1c1e18e970cd7683035f25e7d",
+      "auth_request_payload_cbor": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0b5820ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "signature_raw": "1197f068e20556893c90ffd75822f48c011a59a3e00d6f6cfea39099bfd8779e5cf2ad4e0032528be7f63105ce8c82ae425fe7e3459e24cd461ebaa53e7ad199"
+    },
+    "expected": "VALID"
+  },
+  {
+    "name": "approval_signature_reject_tampered_payload",
+    "why": "Rejection of approval signature when request payload (account altered to 'bob') does not match signature",
+    "input": {
+      "approval_pub": "02e45054eb5b1abd976650f7f395bf51d0d8dd193e0174e7a14a1c8c127fbdf2db",
+      "auth_request_payload_cbor": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0563626f6206647375646f071a66e0ab80081a66e0abbc09657074732f310a5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0b5820ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "signature_raw": "036885e595b39a8eb4140ad045f5198044fe4a64234faa815ea14af5ab14cb331b4a164e56a970818b0040295ff297f98334328515627be4640c45f992a4815b"
+    },
+    "expected": "REJECT_INVALID_SIGNATURE"
+  },
+  {
+    "name": "approval_signature_reject_corrupted_sig",
+    "why": "Rejection of approval signature when signature bytes are corrupted",
+    "input": {
+      "approval_pub": "02e45054eb5b1abd976650f7f395bf51d0d8dd193e0174e7a14a1c8c127fbdf2db",
+      "auth_request_payload_cbor": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0b5820ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "signature_raw": "036885e595b39a8eb4140bd045f5198044fe4a64234faa815ea14af5ab14cb331b4a164e56a970818b0040295ff297f98334328515627be4640c45f992a4815b"
+    },
+    "expected": "REJECT_INVALID_SIGNATURE"
+  },
+  {
+    "name": "approval_signature_reject_high_s",
+    "why": "Strict rejection of malleable non-canonical high-s signature (s > N/2, SEC-11)",
+    "input": {
+      "approval_pub": "02e45054eb5b1abd976650f7f395bf51d0d8dd193e0174e7a14a1c8c127fbdf2db",
+      "auth_request_payload_cbor": "ab010102500102030405060708090a0b0c0d0e0f100358201112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f300471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0b5820ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "signature_raw": "036885e595b39a8eb4140ad045f5198044fe4a64234faa815ea14af5ab14cb33e4b5e9b0a9568f7f74ffbfd6a00d680639b2c82891b522a08fad84c969bea3f6"
+    },
+    "expected": "REJECT_INVALID_SIGNATURE"
+  }
+]

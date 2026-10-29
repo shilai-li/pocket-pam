@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Themed launcher icon (Android 13+): the pocket as one shape, with the check
+  and the stitches cut out (even-odd), since only its alpha is used.
+  The check is the outline of the foreground's 5 dp stroke.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M39.5,36H68.5C70.43,36 72,37.57 72,39.5V56C72,66.5 64,73.5 54,77C44,73.5 36,66.5 36,56V39.5C36,37.57 37.57,36 39.5,36Z
+            M44.232,58.768L50.232,64.768A2.5,2.5 0,0 0,53.807 64.728L64.807,53.228A2.5,2.5 0,0 0,61.194 49.772L51.96,59.425L47.768,55.232A2.5,2.5 0,0 0,44.232 58.768Z
+            M41,42.2H42.8A0.8,0.8 0,0 1,42.8 43.8H41A0.8,0.8 0,0 1,41 42.2Z
+            M45.8,42.2H47.6A0.8,0.8 0,0 1,47.6 43.8H45.8A0.8,0.8 0,0 1,45.8 42.2Z
+            M50.6,42.2H52.4A0.8,0.8 0,0 1,52.4 43.8H50.6A0.8,0.8 0,0 1,50.6 42.2Z
+            M55.4,42.2H57.2A0.8,0.8 0,0 1,57.2 43.8H55.4A0.8,0.8 0,0 1,55.4 42.2Z
+            M60.2,42.2H62A0.8,0.8 0,0 1,62 43.8H60.2A0.8,0.8 0,0 1,60.2 42.2Z
+            M65,42.2H66.8A0.8,0.8 0,0 1,66.8 43.8H65A0.8,0.8 0,0 1,65 42.2Z" />
+</vector>

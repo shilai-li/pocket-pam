@@ -1,0 +1,92 @@
+[
+  {
+    "name": "aes_gcm_frame_host_to_phone_seq0",
+    "why": "Sealed AUTH_REQUEST frame host->phone (dir=0, seq=0) with 6-byte header AAD (\u00a72.1, SEC-06)",
+    "input": {
+      "key": "8888888888888888888888888888888888888888888888888888888888888888",
+      "direction": 0,
+      "seq": 0,
+      "type": 3,
+      "flags": 0,
+      "plaintext_payload": "ab010102500102030405060708090a0b0c0d0e0f1003582011111111111111111111111111111111111111111111111111111111111111110471776f726b73746174696f6e2e6c6f63616c0565616c69636506647375646f071a66e0ab80081a66e0abbc09657074732f310a5820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0b5820bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "expected": {
+      "nonce": "000000000000000000000000",
+      "header": "0300000000c1",
+      "ciphertext": "55f48912bc16960ffb69ec509e8d942312ab838a181fb1571f9eba6c3373866d5213ad1a5c79e2ce3c33425f60f14a59c154046d49fadc065dd5abd6d713edc99631250cd47d7d9aa25c4bf44db84e92191b0964c3009f190947abb0f53da3a4e67f5926cde9919c4a6c931549d47905c84f6ac69adec35fa47c87b714462bf121db040cba1dc9f80a0124b3e49aced0d8553f85ebd5e91157b27fe9f8d56b0e8c96d31344e9e576d3a423d47affba7769",
+      "tag": "2b7b0ca39d2d85a0e7acf2148b1fc3a4",
+      "sealed_frame": "0300000000c155f48912bc16960ffb69ec509e8d942312ab838a181fb1571f9eba6c3373866d5213ad1a5c79e2ce3c33425f60f14a59c154046d49fadc065dd5abd6d713edc99631250cd47d7d9aa25c4bf44db84e92191b0964c3009f190947abb0f53da3a4e67f5926cde9919c4a6c931549d47905c84f6ac69adec35fa47c87b714462bf121db040cba1dc9f80a0124b3e49aced0d8553f85ebd5e91157b27fe9f8d56b0e8c96d31344e9e576d3a423d47affba77692b7b0ca39d2d85a0e7acf2148b1fc3a4"
+    }
+  },
+  {
+    "name": "aes_gcm_frame_phone_to_host_seq0",
+    "why": "Sealed AUTH_RESPONSE frame phone->host (dir=1, seq=0) with 6-byte header AAD (\u00a72.1, SEC-06)",
+    "input": {
+      "key": "9999999999999999999999999999999999999999999999999999999999999999",
+      "direction": 1,
+      "seq": 0,
+      "type": 4,
+      "flags": 0,
+      "plaintext_payload": "a4010102500102030405060708090a0b0c0d0e0f100367617070726f7665045840aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "expected": {
+      "nonce": "000000010000000000000000",
+      "header": "040000000071",
+      "ciphertext": "455c79658e00bf17fc706fa432194c61be168283402aa2963f24f8018f0e7747ad58b3f62971c94c9717ef932a7d4cc14033aff1754aac621c271b0ff75837026bbe5d06409d8e55d4a523264e5105e4c4bf4c520603bd66149eee2bd067104bf5",
+      "tag": "a61c2bd3c587d92b003d97b8dae522c5",
+      "sealed_frame": "040000000071455c79658e00bf17fc706fa432194c61be168283402aa2963f24f8018f0e7747ad58b3f62971c94c9717ef932a7d4cc14033aff1754aac621c271b0ff75837026bbe5d06409d8e55d4a523264e5105e4c4bf4c520603bd66149eee2bd067104bf5a61c2bd3c587d92b003d97b8dae522c5"
+    }
+  },
+  {
+    "name": "aes_gcm_frame_host_to_phone_seq1",
+    "why": "Per-frame sequence increment: host->phone ERROR frame with seq=1 (\u00a72.1)",
+    "input": {
+      "key": "8888888888888888888888888888888888888888888888888888888888888888",
+      "direction": 0,
+      "seq": 1,
+      "type": 5,
+      "flags": 0,
+      "plaintext_payload": "a201060272556e6b6e6f776e2072657175657374204944"
+    },
+    "expected": {
+      "nonce": "000000000000000000010000",
+      "header": "050000010027",
+      "ciphertext": "83b2a24ee070d59b54b50c3e9b2207e4fb44c06530e6b0",
+      "tag": "ce127aa98e169a750805fb1a995da421",
+      "sealed_frame": "05000001002783b2a24ee070d59b54b50c3e9b2207e4fb44c06530e6b0ce127aa98e169a750805fb1a995da421"
+    }
+  },
+  {
+    "name": "aes_gcm_reject_corrupted_ciphertext",
+    "why": "Tampered ciphertext bit causes GCM authentication failure and frame rejection",
+    "input": {
+      "key": "8888888888888888888888888888888888888888888888888888888888888888",
+      "direction": 0,
+      "seq": 0,
+      "sealed_frame": "0300000000c155f48912bd16960ffb69ec509e8d942312ab838a181fb1571f9eba6c3373866d5213ad1a5c79e2ce3c33425f60f14a59c154046d49fadc065dd5abd6d713edc99631250cd47d7d9aa25c4bf44db84e92191b0964c3009f190947abb0f53da3a4e67f5926cde9919c4a6c931549d47905c84f6ac69adec35fa47c87b714462bf121db040cba1dc9f80a0124b3e49aced0d8553f85ebd5e91157b27fe9f8d56b0e8c96d31344e9e576d3a423d47affba77692b7b0ca39d2d85a0e7acf2148b1fc3a4"
+    },
+    "expected": "REJECT_AUTH_FAILED"
+  },
+  {
+    "name": "aes_gcm_reject_corrupted_tag",
+    "why": "Tampered authentication tag causes GCM authentication failure and frame rejection",
+    "input": {
+      "key": "8888888888888888888888888888888888888888888888888888888888888888",
+      "direction": 0,
+      "seq": 0,
+      "sealed_frame": "0300000000c155f48912bc16960ffb69ec509e8d942312ab838a181fb1571f9eba6c3373866d5213ad1a5c79e2ce3c33425f60f14a59c154046d49fadc065dd5abd6d713edc99631250cd47d7d9aa25c4bf44db84e92191b0964c3009f190947abb0f53da3a4e67f5926cde9919c4a6c931549d47905c84f6ac69adec35fa47c87b714462bf121db040cba1dc9f80a0124b3e49aced0d8553f85ebd5e91157b27fe9f8d56b0e8c96d31344e9e576d3a423d47affba77692b7b0ca39d2d85a0e7acf2148b1fc3a5"
+    },
+    "expected": "REJECT_AUTH_FAILED"
+  },
+  {
+    "name": "aes_gcm_reject_corrupted_header_aad",
+    "why": "Tampered header byte (modified seq) causes GCM authentication failure because header is AAD",
+    "input": {
+      "key": "8888888888888888888888888888888888888888888888888888888888888888",
+      "direction": 0,
+      "seq": 0,
+      "sealed_frame": "0300000100c155f48912bc16960ffb69ec509e8d942312ab838a181fb1571f9eba6c3373866d5213ad1a5c79e2ce3c33425f60f14a59c154046d49fadc065dd5abd6d713edc99631250cd47d7d9aa25c4bf44db84e92191b0964c3009f190947abb0f53da3a4e67f5926cde9919c4a6c931549d47905c84f6ac69adec35fa47c87b714462bf121db040cba1dc9f80a0124b3e49aced0d8553f85ebd5e91157b27fe9f8d56b0e8c96d31344e9e576d3a423d47affba77692b7b0ca39d2d85a0e7acf2148b1fc3a4"
+    },
+    "expected": "REJECT_AUTH_FAILED"
+  }
+]

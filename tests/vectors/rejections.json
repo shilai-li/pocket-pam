@@ -1,0 +1,40 @@
+[
+  {
+    "name": "reject_req_id_mismatch",
+    "why": "Daemon rejects AUTH_RESPONSE whose req_id does not equal the pending request req_id (\u00a71.2, \u00a72.6)",
+    "input": {
+      "pending_req_id": "0102030405060708090a0b0c0d0e0f10",
+      "response_req_id": "ffffffffffffffffffffffffffffffff"
+    },
+    "expected": "REJECT_REQ_ID_MISMATCH"
+  },
+  {
+    "name": "reject_expired_request",
+    "why": "Daemon rejects AUTH_RESPONSE received after request expires_at timestamp has passed (\u00a72.5, \u00a72.6)",
+    "input": {
+      "issued_at": 1726000000,
+      "expires_at": 1726000060,
+      "evaluated_at": 1726000061
+    },
+    "expected": "REJECT_EXPIRED"
+  },
+  {
+    "name": "reject_duplicate_response_consumed_once",
+    "why": "Daemon consumes pending request exactly once; subsequent responses for same req_id are rejected (\u00a72.6)",
+    "input": {
+      "req_id": "0102030405060708090a0b0c0d0e0f10",
+      "first_response_status": "APPROVED",
+      "second_response_status": "APPROVED"
+    },
+    "expected": "REJECT_DUPLICATE_RESPONSE"
+  },
+  {
+    "name": "reject_invalid_expiry_window_over_60s",
+    "why": "Daemon rejects AUTH_REQUEST if expires_at > issued_at + 60s (\u00a72.5)",
+    "input": {
+      "issued_at": 1726000000,
+      "expires_at": 1726000061
+    },
+    "expected": "REJECT_INVALID_EXPIRY_BOUND"
+  }
+]

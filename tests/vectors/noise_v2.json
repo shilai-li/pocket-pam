@@ -1,0 +1,433 @@
+{
+  "spec": "docs/protocol_v2.md revision 20, \u00a75",
+  "generator": "tools/reference/generate_noise_vectors_v2.py",
+  "notes": [
+    "All keys are test-only: RFC 7748 \u00a76.1 keys and SHA-256 of fixed labels. Never use them outside tests.",
+    "Phone = initiator, daemon = responder; prologue 'PocketPAM-wire-v2'; the responder sets the PSK after reading message 1.",
+    "channel_binding is the handshake hash after message 2. Transport nonces start at 0 in each direction.",
+    "Each negative case names the step that must fail and its error class (too_short, too_long, decrypt, dh); nothing after it may be produced.",
+    "low_order_* cases are otherwise correctly authenticated (snow 0.9.6, which does not check for an all-zero X25519 result, accepts them): only the \u00a75.2 all-zero check can reject them."
+  ],
+  "protocol_name": "Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s",
+  "prologue": "506f636b657450414d2d776972652d7632",
+  "caps": {
+    "message1": 256,
+    "message2": 128,
+    "transport_mode1": 2064,
+    "transport_mode2": 16400
+  },
+  "keys": {
+    "host_static_private": "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
+    "host_static_public": "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f",
+    "phone_static_private": "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a",
+    "phone_static_public": "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a",
+    "other_host_static_public": "27a6a0945495d9937a12eb41011680c2f70e3a3e9e798a5b4ead8d6fa2eac56a",
+    "other_phone_static_private": "af08b57f4f31bf9d677e12676e295ec05996cdbd7b8ce96e5d2f2ff0b8996f37",
+    "initiator_ephemeral_private": "2bb44ba0ae25b73e219c0346fefad38c5007d1eeb09431a1ad370aa5fd49d02c",
+    "responder_ephemeral_private": "b7d93fb6eed06a02c9c8e4c618f79bac0faf7cc98fde30354a76affc8e8c0964",
+    "psk": "a1aa32131ed2bd80c21b81df0f664905fd538e0ee5a8c5c3ecb3225c3b5e23c1",
+    "invitation_secret": "ce3a98faf0f3ad6824d6e8d63ddd0008f828a8a0d7a6203cb380c070ae29757c",
+    "wrong_psk": "eed26ee88dc0c74a8f3c53a90be59f2ac0b0212076ae709d9692e6b05b16f495"
+  },
+  "handshakes": [
+    {
+      "name": "session_mode1",
+      "why": "mode 1 session: HELLO with the enrollment ID, readiness by PING seq 0",
+      "mode": 1,
+      "psk": "a1aa32131ed2bd80c21b81df0f664905fd538e0ee5a8c5c3ecb3225c3b5e23c1",
+      "message1_payload": "a5001820010202010350e0e1e2e3e4e5e6e7e8e9eaebecedeeef041a6ab13b80",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message1_frame": "0080fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2_payload": "a30018210102026b776f726b73746174696f6e",
+      "message2": "4c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a95d4439b3773a342b793e11d35316731ba714f23fd1e297564f4bffd488112aeff61f6",
+      "message2_frame": "00434c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a95d4439b3773a342b793e11d35316731ba714f23fd1e297564f4bffd488112aeff61f6",
+      "phone_static_public": "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a",
+      "channel_binding": "86ffe7d02d60a347ca6f03815b7794892c764a04ace110e42c5dec8fef1bf005",
+      "transport": [
+        {
+          "direction": "phone_to_host",
+          "plaintext": "a200050100",
+          "ciphertext": "6fef5000a66b138aec4eb7522e59dfaee4b318626c"
+        },
+        {
+          "direction": "host_to_phone",
+          "plaintext": "a700010150000102030405060708090a0b0c0d0e0f025820000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0365616c69636504647375646f05181e061a6ab13b80",
+          "ciphertext": "658be320ab44e543e2f1ed65fce960ed499b184f969a55a6438d06c8620a843be5270ebc6e74ba13d9b289ebe968dcd7af1b67e3ca7dc08996282338fc88a14a360db20fe97d8928ca255e9e71140a2f4c27657e332c05c85968db029253"
+        },
+        {
+          "direction": "phone_to_host",
+          "plaintext": "a200050101",
+          "ciphertext": "2bfbdec4bb0d70ec7f9090b8db5c13abb9a4a280b9"
+        },
+        {
+          "direction": "host_to_phone",
+          "plaintext": "a200050107",
+          "ciphertext": "60e07c77237c3983ec83ab3425cf1cd9c23a098285"
+        }
+      ]
+    },
+    {
+      "name": "enrollment_mode2",
+      "why": "mode 2 enrollment: PSK is the invitation secret, readiness by ENROLL_OFFER",
+      "mode": 2,
+      "psk": "ce3a98faf0f3ad6824d6e8d63ddd0008f828a8a0d7a6203cb380c070ae29757c",
+      "message1_payload": "a5001820010202020350a0a1a2a3a4a5a6a7a8a9aaabacadaeaf041a6ab13b80",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3fba5c4a35258a7465b0b55a226b43311ab3639345a2f1e0cdc4155c118898ea39f8e42e8c556702b9",
+      "message1_frame": "0080fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3fba5c4a35258a7465b0b55a226b43311ab3639345a2f1e0cdc4155c118898ea39f8e42e8c556702b9",
+      "message2_payload": "a30018210102026b776f726b73746174696f6e",
+      "message2": "4c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a090d0ca328768c4f8f6eed1e6da1b6f0694b01d2a036dcb889bc8dc845b647b70920f0",
+      "message2_frame": "00434c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a090d0ca328768c4f8f6eed1e6da1b6f0694b01d2a036dcb889bc8dc845b647b70920f0",
+      "phone_static_public": "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a",
+      "channel_binding": "78aafc0e99862f06dfcf4fa1b0647b5c35866305e4dfb3e9a60e0269fd175778",
+      "transport": [
+        {
+          "direction": "phone_to_host",
+          "plaintext": "a4001001585b3059301306072a8648ce3d020106082a8648ce3d030107034200046b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2964fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f50265506978656c035840000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+          "ciphertext": "0d576ce2c8d430a1e7e1f3062bb5db0086591274b6e53f6095f76d0c4078b61ab90e1de366da300fd565452f51ce7d49ab9be19d07b599f6b9036aa16548a7a9b4217c71dcfa31b1e2f6754350f2d32f49d068768455ccf109074988c79584610f97af0dbca262bda719f3b80de90cd08b8aff57f23fef47f72e58c392c95e02899386a041e705148fcc3c66fa54f89a35f1aaaf378a7999b131f6e6a0a3f1b23500ea56084eef4e610b6a0759b62f5aac90064d928f4f712774dc"
+        },
+        {
+          "direction": "host_to_phone",
+          "plaintext": "a10011",
+          "ciphertext": "62308cbe08c2856529bd9da53581bd4cc403c5"
+        },
+        {
+          "direction": "phone_to_host",
+          "plaintext": "a200050101",
+          "ciphertext": "19d12fdf0ae568a1442514d569deac6830486a5712"
+        },
+        {
+          "direction": "host_to_phone",
+          "plaintext": "a200050107",
+          "ciphertext": "ce558e3116016de1f3807e1488548dc56155ed4ddf"
+        }
+      ]
+    }
+  ],
+  "handshake_negatives": [
+    {
+      "name": "wrong_host_key",
+      "why": "phone uses another host static key",
+      "fails_at": "responder_read_message1",
+      "error": "decrypt",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e88850c2bed714bb0c3706188be30f78052fbaa1bac5c9d469d91896e3fbf7744870cc611f2ffb4e20b2097c637b649455bdbd735d1fcf559dccad1f55dd2f3906ac605484ab9ddfaa231cfb493403cf498c6d12e8d0a9e1e9c0d74baf133d2740302d"
+    },
+    {
+      "name": "wrong_psk_at_phone",
+      "why": "phone holds another PSK: message 1 is unchanged, message 2 does not decrypt",
+      "fails_at": "initiator_read_message2",
+      "error": "decrypt",
+      "initiator_psk": "eed26ee88dc0c74a8f3c53a90be59f2ac0b0212076ae709d9692e6b05b16f495",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "4c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a95d4439b3773a342b793e11d35316731ba714f23fd1e297564f4bffd488112aeff61f6"
+    },
+    {
+      "name": "wrong_psk_at_host",
+      "why": "daemon picked another PSK for this phone",
+      "fails_at": "initiator_read_message2",
+      "error": "decrypt",
+      "responder_psk": "eed26ee88dc0c74a8f3c53a90be59f2ac0b0212076ae709d9692e6b05b16f495",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "4c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a88ad52821f92d08491c8f887c84ee3d3cfede40bb37e35b0de566230c252fdff17aa6e"
+    },
+    {
+      "name": "unknown_phone_key",
+      "why": "decrypts, but the revealed phone key is not the enrolled one: close without message 2",
+      "fails_at": "responder_check_phone_key",
+      "error": null,
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e888505f9bd4827fa877a970258d590f657572492008ce14961978f443ff50c89e2109f0e676baa6be299890cd3533a390ead86dab02a9bb92511d6df1666beb846fa3e677aa2cc14f426edaea9b8cb7b99dfa74eb0f32f92782dd76d1f63d93a5bd0e",
+      "phone_static_public": "5c6ba4838f6b55db0a34b4753184130d7423559bcdbd9fbece8251cf97b10b65"
+    },
+    {
+      "name": "tampered_message1_ephemeral",
+      "why": "bit flipped at byte 0",
+      "fails_at": "responder_read_message1",
+      "error": "decrypt",
+      "message1": "fc2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1"
+    },
+    {
+      "name": "tampered_message1_static",
+      "why": "bit flipped at byte 40",
+      "fails_at": "responder_read_message1",
+      "error": "decrypt",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260f9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1"
+    },
+    {
+      "name": "tampered_message1_static_tag",
+      "why": "bit flipped at byte 69",
+      "fails_at": "responder_read_message1",
+      "error": "decrypt",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5983f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1"
+    },
+    {
+      "name": "tampered_message1_payload",
+      "why": "bit flipped at byte 108",
+      "fails_at": "responder_read_message1",
+      "error": "decrypt",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a3f1e0cd5c4b24ce25a0c934ff41001a6d782fc1"
+    },
+    {
+      "name": "tampered_message1_payload_tag",
+      "why": "bit flipped at byte 127",
+      "fails_at": "responder_read_message1",
+      "error": "decrypt",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc0"
+    },
+    {
+      "name": "tampered_message2_ephemeral",
+      "why": "bit flipped at byte 0",
+      "fails_at": "initiator_read_message2",
+      "error": "decrypt",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "4d230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a95d4439b3773a342b793e11d35316731ba714f23fd1e297564f4bffd488112aeff61f6"
+    },
+    {
+      "name": "tampered_message2_payload",
+      "why": "bit flipped at byte 33",
+      "fails_at": "initiator_read_message2",
+      "error": "decrypt",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "4c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a95d5439b3773a342b793e11d35316731ba714f23fd1e297564f4bffd488112aeff61f6"
+    },
+    {
+      "name": "tampered_message2_tag",
+      "why": "bit flipped at byte 66",
+      "fails_at": "initiator_read_message2",
+      "error": "decrypt",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "4c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a95d4439b3773a342b793e11d35316731ba714f23fd1e297564f4bffd488112aeff61f7"
+    },
+    {
+      "name": "message1_truncated",
+      "why": "one byte short of the minimum 96 bytes",
+      "fails_at": "responder_read_message1",
+      "error": "too_short",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca34"
+    },
+    {
+      "name": "message1_over_cap",
+      "why": "257 bytes: over the 256-byte cap",
+      "fails_at": "responder_read_message1",
+      "error": "too_long",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "message2_truncated",
+      "why": "one byte short of the minimum 48 bytes",
+      "fails_at": "initiator_read_message2",
+      "error": "too_short",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "4c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a95d4439b3773a342b793e11d353167"
+    },
+    {
+      "name": "message2_over_cap",
+      "why": "129 bytes: over the 128-byte cap",
+      "fails_at": "initiator_read_message2",
+      "error": "too_long",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "4c230bee1b6029cbb7554bfd0220bc20af3429e9570f7d20f4971542984eda7a95d4439b3773a342b793e11d35316731ba714f23fd1e297564f4bffd488112aeff61f60000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "low_order_message1_ephemeral_zero",
+      "why": "message 1 with a small-order ephemeral: es is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "00000000000000000000000000000000000000000000000000000000000000004bbdb5dcc3e2f6c7fb146496a9d5a8164ead6c2ee4c2963494dfde8628737723310d694bd2628cd36e9aa1acade487c051e6c4ac96929be50b14af29f8d89fad467c20a7fc34a0734fdd82c0525c9f44320f1a733deb2eafbe5b7d082610dd34"
+    },
+    {
+      "name": "low_order_message2_ephemeral_zero",
+      "why": "message 2 with a small-order ephemeral: ee and se are all zero",
+      "fails_at": "initiator_read_message2",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "0000000000000000000000000000000000000000000000000000000000000000873c4d738a60977ba079909d2b62ff1e65ff2c4b90223759519130ed65beb6c890f9c8"
+    },
+    {
+      "name": "low_order_message1_static_zero",
+      "why": "message 1 revealing a small-order static key: only ss is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885003f07001f0c322727a11392c3ee1667f3d035d55d92b86c63ac1ae9f5f2f2a6c2b765f7c4b3fbf489da42a512ce27b0ab2436d39aad0160f02b85bacdd94338bbdcf28feb32b3f98fe7d0a725b8e6c117857e7f3f085e0c2508dfe2944896b60",
+      "phone_static_public": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "low_order_message1_ephemeral_one",
+      "why": "message 1 with a small-order ephemeral: es is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "01000000000000000000000000000000000000000000000000000000000000001e94ce10ffadb284894befd9e73d8d01fec162d15d238c7e27e1ea1b589902af2cde11fddc6b62a1cb11f6b217bd4c1844144318e4c2b8d7d2c4bfadbfdd2b1d7a70dcd06ec8efb5da4e9b3a8755465578d13c9a1513543db1d819e69d560076"
+    },
+    {
+      "name": "low_order_message2_ephemeral_one",
+      "why": "message 2 with a small-order ephemeral: ee and se are all zero",
+      "fails_at": "initiator_read_message2",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "010000000000000000000000000000000000000000000000000000000000000068f6d680c008ec48dfc927fb7063af0c021c19da48901fec8f4ef3029a2685223cc4b8"
+    },
+    {
+      "name": "low_order_message1_static_one",
+      "why": "message 1 revealing a small-order static key: only ss is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885002f07001f0c322727a11392c3ee1667f3d035d55d92b86c63ac1ae9f5f2f2a6cf164bb57733cc4f48141de38094186bcb2436d39aad0160f02b85bacdd94338bbdcf28feb32b3f98fe7d0a725b8e6c116a3b734476399629b6951a396ddb3096",
+      "phone_static_public": "0100000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "low_order_message1_ephemeral_order8",
+      "why": "message 1 with a small-order ephemeral: es is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800da08613f9023af0aeb621462db956d2452fc3e79133c11c5ed34d1a88bda032453d7b04606a2335b94c458cb2b36e8803c9777476d5e5c61a34adaafc940a602686c78fd5b241877fbf2da23ec35244d7561ef508f928b8cca62434635c28378"
+    },
+    {
+      "name": "low_order_message2_ephemeral_order8",
+      "why": "message 2 with a small-order ephemeral: ee and se are all zero",
+      "fails_at": "initiator_read_message2",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b8008a9f0bfc324c863e9e32204142fc67c358debcd109d77077ff09de911b7870a1ccde4a"
+    },
+    {
+      "name": "low_order_message1_static_order8",
+      "why": "message 1 revealing a small-order static key: only ss is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e88850e31b0a7dcb829adc6c47dad6cf7ea215e70ad0be4519373bbca3ab890066926c16f1d1d21e01c6ae2931b5521320f2c4b2436d39aad0160f02b85bacdd94338bbdcf28feb32b3f98fe7d0a725b8e6c1173f77dbb4ceba5a6770ba35379a90a00",
+      "phone_static_public": "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800"
+    },
+    {
+      "name": "low_order_message1_ephemeral_order8_other",
+      "why": "message 1 with a small-order ephemeral: es is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f115793517cba1a561d79ee9efb146b113fdf476f57945bd1d37c4938ed3ef272d699c127fa1aac30aff497d9e800c4cc559f6571a00e4b5d82f96cbfd69532aa4e04d14b1871ca09b84da50453ae5badca58f3603350b2f00d6da2d930916b74cea9"
+    },
+    {
+      "name": "low_order_message2_ephemeral_order8_other",
+      "why": "message 2 with a small-order ephemeral: ee and se are all zero",
+      "fails_at": "initiator_read_message2",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f11571cc4d6f3113ad47bd47fdcdcecaafbb136a9d015cc2cd98f11d9f2436252e8119a87fd"
+    },
+    {
+      "name": "low_order_message1_static_order8_other",
+      "why": "message 1 revealing a small-order static key: only ss is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e888505c6ce5bd5393ae56cbc18879a26289243947019181370840e2e3e0428fb03b3b63ce75e87d0d3b2dab1cec0c063034beb2436d39aad0160f02b85bacdd94338bbdcf28feb32b3f98fe7d0a725b8e6c11927dbc39139c7ace9754376872288247",
+      "phone_static_public": "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157"
+    },
+    {
+      "name": "low_order_message1_ephemeral_p_minus_1",
+      "why": "message 1 with a small-order ephemeral: es is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f66d8d8fe70fc140d527180492de84d8863cd39bc05a48737d6f13900bb5240aae9f0f9655fa0f886d9a180154fcf4e3d8b4f421b3a4c66aadc9914f9323fc9c3afa90b75566c8390ae02e32649899ff2348168bd4bb78996974cb4f6e68f1b21"
+    },
+    {
+      "name": "low_order_message2_ephemeral_p_minus_1",
+      "why": "message 2 with a small-order ephemeral: ee and se are all zero",
+      "fails_at": "initiator_read_message2",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+      "message2": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fe82313f6d792b0fd3ebdeb2895e9ad2eb98a598a011284fdcab27fe4b5f9cf1d10ae0f"
+    },
+    {
+      "name": "low_order_message1_static_p_minus_1",
+      "why": "message 1 revealing a small-order static key: only ss is all zero",
+      "fails_at": "responder_read_message1",
+      "error": "dh",
+      "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e88850ef0f8ffe0f3cdd8d85eec6d3c11e9980c2fca2aa26d47939c53e5160a0d0d513bb47d8b199242d4f20a080c911c22961b2436d39aad0160f02b85bacdd94338bbdcf28feb32b3f98fe7d0a725b8e6c1122be8926f9b19cd94e357f71515afce2",
+      "phone_static_public": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+    }
+  ],
+  "initiator_negatives": [
+    {
+      "name": "low_order_host_static_zero",
+      "why": "the phone holds a small-order host static key",
+      "host_static_public": "0000000000000000000000000000000000000000000000000000000000000000",
+      "message1_payload": "a5001820010202010350e0e1e2e3e4e5e6e7e8e9eaebecedeeef041a6ab13b80",
+      "fails_at": "initiator_write_message1",
+      "error": "dh"
+    },
+    {
+      "name": "low_order_host_static_one",
+      "why": "the phone holds a small-order host static key",
+      "host_static_public": "0100000000000000000000000000000000000000000000000000000000000000",
+      "message1_payload": "a5001820010202010350e0e1e2e3e4e5e6e7e8e9eaebecedeeef041a6ab13b80",
+      "fails_at": "initiator_write_message1",
+      "error": "dh"
+    },
+    {
+      "name": "low_order_host_static_order8",
+      "why": "the phone holds a small-order host static key",
+      "host_static_public": "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800",
+      "message1_payload": "a5001820010202010350e0e1e2e3e4e5e6e7e8e9eaebecedeeef041a6ab13b80",
+      "fails_at": "initiator_write_message1",
+      "error": "dh"
+    },
+    {
+      "name": "low_order_host_static_order8_other",
+      "why": "the phone holds a small-order host static key",
+      "host_static_public": "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157",
+      "message1_payload": "a5001820010202010350e0e1e2e3e4e5e6e7e8e9eaebecedeeef041a6ab13b80",
+      "fails_at": "initiator_write_message1",
+      "error": "dh"
+    },
+    {
+      "name": "low_order_host_static_p_minus_1",
+      "why": "the phone holds a small-order host static key",
+      "host_static_public": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "message1_payload": "a5001820010202010350e0e1e2e3e4e5e6e7e8e9eaebecedeeef041a6ab13b80",
+      "fails_at": "initiator_write_message1",
+      "error": "dh"
+    }
+  ],
+  "transport_negatives": [
+    {
+      "name": "transport_tampered",
+      "why": "bit flipped in the phone's first transport message",
+      "host_receives": [
+        "6fef5001a66b138aec4eb7522e59dfaee4b318626c"
+      ],
+      "fails_at_index": 0
+    },
+    {
+      "name": "transport_replayed",
+      "why": "the phone's first message delivered twice: the nonce has moved on",
+      "host_receives": [
+        "6fef5000a66b138aec4eb7522e59dfaee4b318626c",
+        "6fef5000a66b138aec4eb7522e59dfaee4b318626c"
+      ],
+      "fails_at_index": 1
+    },
+    {
+      "name": "transport_reordered",
+      "why": "the phone's second message before its first",
+      "host_receives": [
+        "2bfbdec4bb0d70ec7f9090b8db5c13abb9a4a280b9",
+        "6fef5000a66b138aec4eb7522e59dfaee4b318626c"
+      ],
+      "fails_at_index": 0
+    },
+    {
+      "name": "transport_reflected",
+      "why": "the host's own message sent back to it (other direction's key)",
+      "host_receives": [
+        "658be320ab44e543e2f1ed65fce960ed499b184f969a55a6438d06c8620a843be5270ebc6e74ba13d9b289ebe968dcd7af1b67e3ca7dc08996282338fc88a14a360db20fe97d8928ca255e9e71140a2f4c27657e332c05c85968db029253"
+      ],
+      "fails_at_index": 0
+    }
+  ],
+  "replay": {
+    "name": "replayed_message1",
+    "why": "IK message 1 is replayable: the daemon decrypts it again and answers with a new message 2. The replayer lacks the phone's keys, so it can never send the first transport message, and the session never becomes ready (\u00a75.2 readiness).",
+    "message1": "fd2319e07727434193787a3311cde28d3e5e17de78787edd303dc510c0e8885086d0800879f385260e9a44f08adf912530bc6758ff139c32d1650711f5b464066befdf1ea5993f18b36a51ff0aa0df3747712bf49577dd3cba5c0a7565ca3425f0f51a622b03715af3239345a2f1e0cd5c4b24ce25a0c934ff41001a6d782fc1",
+    "phone_static_public": "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a",
+    "responder_ephemeral_private": "b650159fdcecb2026ad00ec21cd2eec7bff8cfb529edd23090309d9c2be2e0a3",
+    "message2": "50fe2a66b790ea4160e181db85e222a9507d480607c536dca6ba02b8be77c32bd258363d6ad58d9f3be6027a5290152711a47e482d13cc7f9ba1163369dcdf986c57b3",
+    "channel_binding": "11236b4e7eddf4d5959d718ca8b03510e123bdc9b9d4d8e0df2f3b4da0d5679e",
+    "differs_from_original_channel_binding": true
+  }
+}

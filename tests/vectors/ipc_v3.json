@@ -1,0 +1,2168 @@
+{
+  "spec": "docs/protocol_v2.md revision 44, §3",
+  "generator": "tools/reference/generate_vectors_v2.py",
+  "notes": [
+    "Bytes are lowercase hex. Strings in BEGIN are UTF-8 bytes in hex so invalid input can be expressed.",
+    "Each invalid frame has one deliberate fault; later faults may follow from it (an oversized body_len also means the body is absent or a field is too long). The error is the first failing check.",
+    "Frame decoding checks, in order: header length, magic, version, type for the direction, flags, ipc_id rule, body_len maximum, body present, then the body's fields.",
+    "shim_sequences: the fake daemon writes daemon_bytes, then for end=eof half-closes its write side (the shim sees EOF while its own writes still succeed), for end=timeout stays silent until the shim's deadline. shim_writes is everything the shim must write (BEGIN, then COMMIT if any). The shim must use the vector's ipc_id (test hook) and reads exactly one GREETING before writing BEGIN; later bytes are handled after BEGIN.",
+    "notices lists the sanitized NOTICE text the shim passes to pam_conv, in hex.",
+    "delivery=bytewise: the fake daemon writes daemon_bytes one byte at a time with a short pause, so frames arrive in pieces; the expected result is unchanged.",
+    "precedence_frames have two or more deliberate faults; the error is the first failing check in the order above (within a BEGIN body: user, then service, then ruser; each by length, UTF-8, then characters).",
+    "On a connection, the shim compares a frame's ipc_id with its own at the header stage, before reading the body."
+  ],
+  "frames": [
+    {
+      "name": "greeting",
+      "why": "GREETING: all-zero ipc_id, empty body (§3.3)",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d03070000000000000000000000000000000000000000",
+      "frame": {
+        "type": "GREETING",
+        "ipc_id": "00000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "begin_basic",
+      "why": "BEGIN for alice/sudo requested by alice",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "frame": {
+        "type": "BEGIN",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "user": "616c696365",
+        "service": "7375646f",
+        "ruser": "616c696365"
+      }
+    },
+    {
+      "name": "begin_empty_ruser",
+      "why": "BEGIN with PAM_RUSER unset: ruser_len 0",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10000f000500040000616c6963657375646f",
+      "frame": {
+        "type": "BEGIN",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "user": "616c696365",
+        "service": "7375646f",
+        "ruser": ""
+      }
+    },
+    {
+      "name": "begin_utf8_user",
+      "why": "Non-ASCII user name without control characters is valid",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f1000140005000400056a6f73c3a97375646f6a6f73c3a9",
+      "frame": {
+        "type": "BEGIN",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "user": "6a6f73c3a9",
+        "service": "7375646f",
+        "ruser": "6a6f73c3a9"
+      }
+    },
+    {
+      "name": "begin_max_lengths",
+      "why": "user 256, service 64, ruser 256 bytes: body 582, frame 608 (the maximum)",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f100246010000400100757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737375757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575",
+      "frame": {
+        "type": "BEGIN",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "user": "75757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575",
+        "service": "73737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373",
+        "ruser": "75757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575"
+      }
+    },
+    {
+      "name": "notice_basic",
+      "why": "NOTICE with the terminal cue",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f10002f002d506f636b657450414d3a20617070726f766520746869732072657175657374206f6e20796f75722070686f6e65",
+      "frame": {
+        "type": "NOTICE",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "506f636b657450414d3a20617070726f766520746869732072657175657374206f6e20796f75722070686f6e65"
+      }
+    },
+    {
+      "name": "notice_empty",
+      "why": "NOTICE with an empty msg",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f1000020000",
+      "frame": {
+        "type": "NOTICE",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": ""
+      }
+    },
+    {
+      "name": "notice_max_msg",
+      "why": "NOTICE with a 256-byte msg",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f10010201006d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d",
+      "frame": {
+        "type": "NOTICE",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d"
+      }
+    },
+    {
+      "name": "notice_control_chars",
+      "why": "Control characters are valid on the wire; the shim strips them for display",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f10001800161b5b324a636865636b20796f75722070686f6e650d0a",
+      "frame": {
+        "type": "NOTICE",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "1b5b324a636865636b20796f75722070686f6e650d0a"
+      }
+    },
+    {
+      "name": "prepared",
+      "why": "PREPARED",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030300000102030405060708090a0b0c0d0e0f100000",
+      "frame": {
+        "type": "PREPARED",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10"
+      }
+    },
+    {
+      "name": "commit",
+      "why": "COMMIT",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "frame": {
+        "type": "COMMIT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10"
+      }
+    },
+    {
+      "name": "abort",
+      "why": "ABORT",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030500000102030405060708090a0b0c0d0e0f100000",
+      "frame": {
+        "type": "ABORT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10"
+      }
+    },
+    {
+      "name": "result_approved",
+      "why": "RESULT APPROVED",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000c00000008417070726f766564",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "417070726f766564",
+        "status": 0,
+        "reason": 0
+      }
+    },
+    {
+      "name": "result_denied",
+      "why": "RESULT DENIED reason 1",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000401010000",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "",
+        "status": 1,
+        "reason": 1
+      }
+    },
+    {
+      "name": "result_not_dispatched",
+      "why": "RESULT NOT_DISPATCHED reason 4",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000402040000",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "",
+        "status": 2,
+        "reason": 4
+      }
+    },
+    {
+      "name": "result_no_enrollment",
+      "why": "RESULT NO_ENROLLMENT reason 2",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000403020000",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "",
+        "status": 3,
+        "reason": 2
+      }
+    },
+    {
+      "name": "result_internal_error",
+      "why": "RESULT INTERNAL_ERROR",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000404000000",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "",
+        "status": 4,
+        "reason": 0
+      }
+    },
+    {
+      "name": "result_failed_after_dispatch",
+      "why": "RESULT FAILED_AFTER_DISPATCH reason 6",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000405060000",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "",
+        "status": 5,
+        "reason": 6
+      }
+    },
+    {
+      "name": "result_user_chose_password",
+      "why": "RESULT USER_CHOSE_PASSWORD",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000406000000",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "",
+        "status": 6,
+        "reason": 0
+      }
+    },
+    {
+      "name": "result_unknown_status",
+      "why": "An unknown status is a well-formed frame; the decision rules map it to PAM_AUTH_ERR",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000407000000",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "",
+        "status": 7,
+        "reason": 0
+      }
+    },
+    {
+      "name": "result_any_reason",
+      "why": "The reason byte is for audit only; any value decodes",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000402c80000",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "",
+        "status": 2,
+        "reason": 200
+      }
+    },
+    {
+      "name": "result_max_msg",
+      "why": "RESULT with a 256-byte msg (body 260)",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f1001040101010064646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "64646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464",
+        "status": 1,
+        "reason": 1
+      }
+    },
+    {
+      "name": "result_control_chars",
+      "why": "RESULT text is display text too; the shim strips control characters from it (display case result_text_control_chars)",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10001f0101001b1b5d303b70776e65640744656e696564206f6e2070686f6e650d0a",
+      "frame": {
+        "type": "RESULT",
+        "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+        "msg": "1b5d303b70776e65640744656e696564206f6e2070686f6e650d0a",
+        "status": 1,
+        "reason": 1
+      }
+    }
+  ],
+  "invalid_frames": [
+    {
+      "name": "truncated_header",
+      "why": "25 bytes cannot hold a header",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030700000000000000000000000000000000000000",
+      "error": "truncated"
+    },
+    {
+      "name": "bad_magic",
+      "why": "magic PPAX",
+      "direction": "daemon_to_shim",
+      "bytes": "5050415803070000000000000000000000000000000000000000",
+      "error": "bad_magic"
+    },
+    {
+      "name": "version_1",
+      "why": "v1 frames are never accepted (§3)",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d01070000000000000000000000000000000000000000",
+      "error": "bad_version"
+    },
+    {
+      "name": "version_2",
+      "why": "the archived experiment's version",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d02070000000000000000000000000000000000000000",
+      "error": "bad_version"
+    },
+    {
+      "name": "version_4",
+      "why": "unknown later version",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d04070000000000000000000000000000000000000000",
+      "error": "bad_version"
+    },
+    {
+      "name": "type_zero",
+      "why": "type 0x00 is unassigned",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030000000102030405060708090a0b0c0d0e0f100000",
+      "error": "bad_type"
+    },
+    {
+      "name": "type_0x08",
+      "why": "type 0x08 is unassigned",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030800000102030405060708090a0b0c0d0e0f100000",
+      "error": "bad_type"
+    },
+    {
+      "name": "shim_type_to_shim",
+      "why": "a BEGIN-type frame from the daemon",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10000b000100040000617375646f",
+      "error": "bad_type"
+    },
+    {
+      "name": "commit_type_to_shim",
+      "why": "a COMMIT-type frame from the daemon",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "error": "bad_type"
+    },
+    {
+      "name": "flags_low_bit",
+      "why": "flags 0x0001",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030300010102030405060708090a0b0c0d0e0f100000",
+      "error": "bad_flags"
+    },
+    {
+      "name": "flags_high_bit",
+      "why": "flags 0x8000",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030380000102030405060708090a0b0c0d0e0f100000",
+      "error": "bad_flags"
+    },
+    {
+      "name": "greeting_nonzero_ipc_id",
+      "why": "GREETING must carry an all-zero ipc_id",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030700000102030405060708090a0b0c0d0e0f100000",
+      "error": "bad_ipc_id"
+    },
+    {
+      "name": "notice_zero_ipc_id",
+      "why": "frames after GREETING never carry a zero ipc_id",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000000000000000000000000000000000000020000",
+      "error": "bad_ipc_id"
+    },
+    {
+      "name": "greeting_body",
+      "why": "GREETING body_len 1",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d0307000000000000000000000000000000000000000100",
+      "error": "body_too_long"
+    },
+    {
+      "name": "prepared_body",
+      "why": "PREPARED body_len 1",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030300000102030405060708090a0b0c0d0e0f10000100",
+      "error": "body_too_long"
+    },
+    {
+      "name": "notice_body_259",
+      "why": "NOTICE body_len 259 > 258",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f10010301016d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d",
+      "error": "body_too_long"
+    },
+    {
+      "name": "result_body_261",
+      "why": "RESULT body_len 261 > 260",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f100105010101016464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464",
+      "error": "body_too_long"
+    },
+    {
+      "name": "body_len_ffff",
+      "why": "body_len 0xFFFF is rejected from the header alone (bounded memory)",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f10ffff",
+      "error": "body_too_long"
+    },
+    {
+      "name": "notice_msg_len_mismatch",
+      "why": "NOTICE msg_len 4 in a 7-byte body",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f100007000468656c6c6f",
+      "error": "bad_length"
+    },
+    {
+      "name": "notice_body_1",
+      "why": "NOTICE body shorter than msg_len",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f10000100",
+      "error": "bad_length"
+    },
+    {
+      "name": "result_body_3",
+      "why": "RESULT body shorter than its fixed fields",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f100003000000",
+      "error": "bad_length"
+    },
+    {
+      "name": "result_msg_len_mismatch",
+      "why": "RESULT msg_len 9 with 2 msg bytes",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f100006010100096869",
+      "error": "bad_length"
+    },
+    {
+      "name": "notice_invalid_utf8",
+      "why": "NOTICE msg 0xFF is not UTF-8",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f1000030001ff",
+      "error": "bad_utf8"
+    },
+    {
+      "name": "result_overlong_utf8",
+      "why": "overlong UTF-8 (C0 AF) is invalid",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000601010002c0af",
+      "error": "bad_utf8"
+    },
+    {
+      "name": "notice_truncated_body",
+      "why": "body_len 7, only 3 body bytes present",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f100007000568",
+      "error": "truncated"
+    },
+    {
+      "name": "begin_zero_ipc_id",
+      "why": "BEGIN with an all-zero ipc_id",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d0301000000000000000000000000000000000000000f000500040000616c6963657375646f",
+      "error": "bad_ipc_id"
+    },
+    {
+      "name": "begin_user_empty",
+      "why": "user_len 0",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10000a0000000400007375646f",
+      "error": "bad_field_length"
+    },
+    {
+      "name": "begin_user_257",
+      "why": "user_len 257",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10010b01010004000075757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757375646f",
+      "error": "bad_field_length"
+    },
+    {
+      "name": "begin_service_empty",
+      "why": "service_len 0",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10000b000500000000616c696365",
+      "error": "bad_field_length"
+    },
+    {
+      "name": "begin_service_65",
+      "why": "service_len 65",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10004c000500410000616c6963657373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373",
+      "error": "bad_field_length"
+    },
+    {
+      "name": "begin_ruser_257",
+      "why": "ruser_len 257",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f100110000500040101616c6963657375646f7575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575",
+      "error": "bad_field_length"
+    },
+    {
+      "name": "begin_lengths_exceed_body",
+      "why": "field lengths sum past body_len",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10000f000600040000616c6963657375646f",
+      "error": "bad_length"
+    },
+    {
+      "name": "begin_lengths_short_of_body",
+      "why": "field lengths sum short of body_len",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f100010000500040000616c6963657375646f78",
+      "error": "bad_length"
+    },
+    {
+      "name": "begin_body_5",
+      "why": "BEGIN body shorter than its three length fields",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f1000050000000000",
+      "error": "bad_length"
+    },
+    {
+      "name": "begin_body_583",
+      "why": "BEGIN body_len 583 > 582",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10024701000040010175757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272",
+      "error": "body_too_long"
+    },
+    {
+      "name": "begin_user_c0",
+      "why": "C0 character in user",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10000f000500040000616c0163657375646f",
+      "error": "bad_characters"
+    },
+    {
+      "name": "begin_user_lf",
+      "why": "LF in user",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f100010000600040000616c6963650a7375646f",
+      "error": "bad_characters"
+    },
+    {
+      "name": "begin_service_del",
+      "why": "DEL in service",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f100010000500050000616c69636573757f646f",
+      "error": "bad_characters"
+    },
+    {
+      "name": "begin_ruser_c1",
+      "why": "C1 U+0085 in ruser",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f100013000500040004616c6963657375646f616cc285",
+      "error": "bad_characters"
+    },
+    {
+      "name": "begin_user_invalid_utf8",
+      "why": "user bytes are not UTF-8",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f100010000600040000ff616c6963657375646f",
+      "error": "bad_utf8"
+    },
+    {
+      "name": "commit_body",
+      "why": "COMMIT body_len 1",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030400000102030405060708090a0b0c0d0e0f10000100",
+      "error": "body_too_long"
+    },
+    {
+      "name": "notice_to_daemon",
+      "why": "a NOTICE-type frame from the shim",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f100007000568656c6c6f",
+      "error": "bad_type"
+    },
+    {
+      "name": "greeting_to_daemon",
+      "why": "a GREETING-type frame from the shim",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d03070000000000000000000000000000000000000000",
+      "error": "bad_type"
+    },
+    {
+      "name": "begin_version_1",
+      "why": "BEGIN with version 1",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d010100000102030405060708090a0b0c0d0e0f10000f000500040000616c6963657375646f",
+      "error": "bad_version"
+    }
+  ],
+  "precedence_frames": [
+    {
+      "name": "magic_then_version",
+      "why": "bad magic and version 1",
+      "direction": "daemon_to_shim",
+      "bytes": "5858585801070000000000000000000000000000000000000000",
+      "error": "bad_magic"
+    },
+    {
+      "name": "version_then_type",
+      "why": "version 1 and type 0x00",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d010000000102030405060708090a0b0c0d0e0f100000",
+      "error": "bad_version"
+    },
+    {
+      "name": "type_then_flags",
+      "why": "type 0x08 and flags 1",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030800010102030405060708090a0b0c0d0e0f100000",
+      "error": "bad_type"
+    },
+    {
+      "name": "flags_then_ipc_id",
+      "why": "flags 1 and a zero ipc_id on NOTICE",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200010000000000000000000000000000000000020000",
+      "error": "bad_flags"
+    },
+    {
+      "name": "ipc_id_then_body_len",
+      "why": "GREETING with a non-zero ipc_id and body_len 1",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030700000102030405060708090a0b0c0d0e0f10000100",
+      "error": "bad_ipc_id"
+    },
+    {
+      "name": "body_len_then_utf8",
+      "why": "NOTICE over 258 bytes of invalid UTF-8",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f1001030101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "error": "body_too_long"
+    },
+    {
+      "name": "truncated_then_utf8",
+      "why": "missing body bytes; present bytes invalid UTF-8",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f1000060004ff",
+      "error": "truncated"
+    },
+    {
+      "name": "length_then_utf8",
+      "why": "msg_len mismatch and invalid UTF-8",
+      "direction": "daemon_to_shim",
+      "bytes": "5050414d030200000102030405060708090a0b0c0d0e0f1000030009ff",
+      "error": "bad_length"
+    },
+    {
+      "name": "user_then_service",
+      "why": "empty user and a control character in service: user first",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10000b000000050000737501646f",
+      "error": "bad_field_length"
+    },
+    {
+      "name": "service_then_ruser",
+      "why": "service 65 bytes and ruser invalid UTF-8: service first",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10004d000500410001616c6963657373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373ff",
+      "error": "bad_field_length"
+    },
+    {
+      "name": "utf8_then_characters",
+      "why": "user both invalid UTF-8 and with C0: UTF-8 first",
+      "direction": "shim_to_daemon",
+      "bytes": "5050414d030100000102030405060708090a0b0c0d0e0f10000d00030004000001ff027375646f",
+      "error": "bad_utf8"
+    }
+  ],
+  "begin_encoding": [
+    {
+      "name": "basic",
+      "why": "user, service, and ruser all valid",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "expected": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "error": null
+    },
+    {
+      "name": "ruser_unset",
+      "why": "PAM_RUSER unset: ruser_len 0",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": null,
+      "expected": "5050414d030100000102030405060708090a0b0c0d0e0f10000f000500040000616c6963657375646f",
+      "error": null
+    },
+    {
+      "name": "ruser_empty",
+      "why": "PAM_RUSER empty: ruser_len 0",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "",
+      "expected": "5050414d030100000102030405060708090a0b0c0d0e0f10000f000500040000616c6963657375646f",
+      "error": null
+    },
+    {
+      "name": "ruser_control_char",
+      "why": "invalid PAM_RUSER is sent as length 0 (§3.6 rule 1)",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c691b6365",
+      "expected": "5050414d030100000102030405060708090a0b0c0d0e0f10000f000500040000616c6963657375646f",
+      "error": null
+    },
+    {
+      "name": "ruser_invalid_utf8",
+      "why": "invalid PAM_RUSER is sent as length 0",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "fe",
+      "expected": "5050414d030100000102030405060708090a0b0c0d0e0f10000f000500040000616c6963657375646f",
+      "error": null
+    },
+    {
+      "name": "ruser_257",
+      "why": "overlong PAM_RUSER is sent as length 0",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "7272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272",
+      "expected": "5050414d030100000102030405060708090a0b0c0d0e0f10000f000500040000616c6963657375646f",
+      "error": null
+    },
+    {
+      "name": "max_lengths",
+      "why": "maximum field lengths",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "75757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575",
+      "service": "73737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373",
+      "ruser": "72727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272",
+      "expected": "5050414d030100000102030405060708090a0b0c0d0e0f100246010000400100757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737372727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272727272",
+      "error": null
+    },
+    {
+      "name": "user_empty",
+      "why": "refused before writing: PAM_AUTHINFO_UNAVAIL",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "",
+      "service": "7375646f",
+      "ruser": null,
+      "expected": null,
+      "error": "bad_field_length"
+    },
+    {
+      "name": "user_257",
+      "why": "refused before writing",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "7575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575",
+      "service": "7375646f",
+      "ruser": null,
+      "expected": null,
+      "error": "bad_field_length"
+    },
+    {
+      "name": "user_c1",
+      "why": "refused before writing: C1 U+009B in user",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "61c29b62",
+      "service": "7375646f",
+      "ruser": null,
+      "expected": null,
+      "error": "bad_characters"
+    },
+    {
+      "name": "user_invalid_utf8",
+      "why": "refused before writing",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "c3",
+      "service": "7375646f",
+      "ruser": null,
+      "expected": null,
+      "error": "bad_utf8"
+    },
+    {
+      "name": "service_empty",
+      "why": "refused before writing",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "",
+      "ruser": null,
+      "expected": null,
+      "error": "bad_field_length"
+    },
+    {
+      "name": "service_65",
+      "why": "refused before writing",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373737373",
+      "ruser": null,
+      "expected": null,
+      "error": "bad_field_length"
+    },
+    {
+      "name": "zero_ipc_id",
+      "why": "a CSPRNG result of all zeros must not be used (retry or refuse)",
+      "ipc_id": "00000000000000000000000000000000",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": null,
+      "expected": null,
+      "error": "bad_ipc_id"
+    }
+  ],
+  "display_sanitization": [
+    {
+      "name": "plain",
+      "why": "unchanged ASCII",
+      "msg": "417070726f7665206f6e20796f75722070686f6e65",
+      "expected": "417070726f7665206f6e20796f75722070686f6e65"
+    },
+    {
+      "name": "lf_kept",
+      "why": "LF is the one C0 character kept",
+      "msg": "6c696e65206f6e650a6c696e652074776f",
+      "expected": "6c696e65206f6e650a6c696e652074776f"
+    },
+    {
+      "name": "tab_cr_removed",
+      "why": "TAB and CR are C0 and removed",
+      "msg": "6109620d0a",
+      "expected": "61620a"
+    },
+    {
+      "name": "esc_removed",
+      "why": "ESC removed, so escape sequences cannot act",
+      "msg": "1b5b33316d7265641b5b306d",
+      "expected": "5b33316d7265645b306d"
+    },
+    {
+      "name": "nul_removed",
+      "why": "NUL removed",
+      "msg": "610062",
+      "expected": "6162"
+    },
+    {
+      "name": "del_removed",
+      "why": "DEL removed",
+      "msg": "617f62",
+      "expected": "6162"
+    },
+    {
+      "name": "c1_nel_removed",
+      "why": "C1 NEL U+0085 removed",
+      "msg": "61c28562",
+      "expected": "6162"
+    },
+    {
+      "name": "c1_csi_removed",
+      "why": "C1 CSI U+009B removed (a one-character escape on some terminals)",
+      "msg": "c29b33316d726564",
+      "expected": "33316d726564"
+    },
+    {
+      "name": "nbsp_kept",
+      "why": "U+00A0 is not C1 and is kept",
+      "msg": "61c2a062",
+      "expected": "61c2a062"
+    },
+    {
+      "name": "non_ascii_kept",
+      "why": "accented, CJK, and emoji text kept",
+      "msg": "636166c3a920e689bfe8aa8d20f09f9490",
+      "expected": "636166c3a920e689bfe8aa8d20f09f9490"
+    },
+    {
+      "name": "bidi_kept",
+      "why": "bidi controls are not removed from msg: msg is only daemon text (§3.3)",
+      "msg": "61e280ae62",
+      "expected": "61e280ae62"
+    },
+    {
+      "name": "empty",
+      "why": "empty msg",
+      "msg": "",
+      "expected": ""
+    },
+    {
+      "name": "notice_text_control_chars",
+      "why": "the msg of frame notice_control_chars",
+      "msg": "1b5b324a636865636b20796f75722070686f6e650d0a",
+      "expected": "5b324a636865636b20796f75722070686f6e650a"
+    },
+    {
+      "name": "result_text_control_chars",
+      "why": "the msg of frame result_control_chars",
+      "msg": "1b5d303b70776e65640744656e696564206f6e2070686f6e650d0a",
+      "expected": "5d303b70776e656444656e696564206f6e2070686f6e650a"
+    }
+  ],
+  "shim_sequences": [
+    {
+      "name": "no_greeting_eof",
+      "why": "daemon closes at once",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "no_greeting_timeout",
+      "why": "daemon silent (for example the v1 daemon, which waits for a request)",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "",
+      "delivery": "all",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "partial_greeting_eof",
+      "why": "10 of 26 greeting bytes, then EOF",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "partial_greeting_timeout",
+      "why": "10 of 26 greeting bytes, then silence",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000",
+      "delivery": "all",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "greeting_bad_magic",
+      "why": "wrong magic",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050415803070000000000000000000000000000000000000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "greeting_version_1",
+      "why": "a v1 frame instead of a greeting",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d01070000000000000000000000000000000000000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "v1_daemon_internal_response",
+      "why": "what the Slice 1 daemon sends after its read timeout",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d0104000000000000000000000000000000000000001d726561642074696d656f7574206f72206e6574776f726b206572726f72",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "greeting_wrong_type",
+      "why": "a RESULT where the greeting belongs",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "greeting_bad_flags",
+      "why": "greeting with flags 1",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d03070001000000000000000000000000000000000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "greeting_nonzero_ipc_id",
+      "why": "greeting with a non-zero ipc_id",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000102030405060708090a0b0c0d0e0f100000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "greeting_with_body",
+      "why": "greeting with body_len 1",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d0307000000000000000000000000000000000000000100",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "user_refused",
+      "why": "empty PAM_USER: refused before connecting to the stream",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "",
+      "notices": []
+    },
+    {
+      "name": "not_dispatched_reason_1",
+      "why": "first-frame NOT_DISPATCHED: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "not_dispatched_reason_2",
+      "why": "first-frame NOT_DISPATCHED: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000402020000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "not_dispatched_reason_3",
+      "why": "first-frame NOT_DISPATCHED: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000402030000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "not_dispatched_reason_4",
+      "why": "first-frame NOT_DISPATCHED: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000402040000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "not_dispatched_reason_5",
+      "why": "first-frame NOT_DISPATCHED: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000402050000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "no_enrollment_reason_1",
+      "why": "first-frame NO_ENROLLMENT: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000403010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_USER_UNKNOWN",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "no_enrollment_reason_2",
+      "why": "first-frame NO_ENROLLMENT: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000403020000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_USER_UNKNOWN",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "no_enrollment_reason_3",
+      "why": "first-frame NO_ENROLLMENT: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000403030000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_USER_UNKNOWN",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "no_enrollment_reason_4",
+      "why": "first-frame NO_ENROLLMENT: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000403040000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_USER_UNKNOWN",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "no_enrollment_reason_5",
+      "why": "first-frame NO_ENROLLMENT: password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000403050000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_USER_UNKNOWN",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "deny_window_first_frame",
+      "why": "DENIED reason 2 without dispatch: no password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000401020000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_ABORT",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "denied_on_phone",
+      "why": "NOTICE then DENIED: no password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000401010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_ABORT",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "failed_after_dispatch_reason_1",
+      "why": "NOTICE then FAILED_AFTER_DISPATCH: no password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000405010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "failed_after_dispatch_reason_2",
+      "why": "NOTICE then FAILED_AFTER_DISPATCH: no password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000405020000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "failed_after_dispatch_reason_3",
+      "why": "NOTICE then FAILED_AFTER_DISPATCH: no password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000405030000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "failed_after_dispatch_reason_4",
+      "why": "NOTICE then FAILED_AFTER_DISPATCH: no password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000405040000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "failed_after_dispatch_reason_5",
+      "why": "NOTICE then FAILED_AFTER_DISPATCH: no password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000405050000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "failed_after_dispatch_reason_6",
+      "why": "NOTICE then FAILED_AFTER_DISPATCH: no password",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000405060000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "internal_error_after_notice",
+      "why": "NOTICE then INTERNAL_ERROR",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000404000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "user_chose_password",
+      "why": "NOTICE then USER_CHOSE_PASSWORD: the one fallback after dispatch",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000406000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "approved",
+      "why": "NOTICE, PREPARED, COMMIT, APPROVED, EOF: success",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_SUCCESS",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "commit_window_expired",
+      "why": "PREPARED, COMMIT, then FAILED_AFTER_DISPATCH 4",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000405040000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "revoked_after_prepared",
+      "why": "PREPARED, COMMIT, then FAILED_AFTER_DISPATCH 6",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000405060000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "internal_error_after_prepared",
+      "why": "PREPARED, COMMIT, then INTERNAL_ERROR",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000404000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "eof_after_begin",
+      "why": "EOF right after BEGIN",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d03070000000000000000000000000000000000000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "timeout_after_begin",
+      "why": "silence after BEGIN",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d03070000000000000000000000000000000000000000",
+      "delivery": "all",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "eof_after_notice",
+      "why": "EOF after NOTICE",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "timeout_after_notice",
+      "why": "silence after NOTICE",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65",
+      "delivery": "all",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "eof_after_prepared",
+      "why": "EOF after PREPARED (COMMIT was sent)",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f100000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "timeout_after_prepared",
+      "why": "silence after PREPARED",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f100000",
+      "delivery": "all",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "not_dispatched_after_notice",
+      "why": "fallback status after NOTICE is a violation",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "no_enrollment_after_notice",
+      "why": "fallback status after NOTICE is a violation",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000403010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "user_chose_password_after_prepared",
+      "why": "use-password after PREPARED is a violation",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000406000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "not_dispatched_after_prepared",
+      "why": "fallback status after PREPARED",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "no_enrollment_after_prepared",
+      "why": "fallback status after PREPARED",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000403010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "denied_after_prepared",
+      "why": "DENIED after PREPARED",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000401010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "user_chose_password_first_frame",
+      "why": "use-password without NOTICE",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000406000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "internal_error_first_frame",
+      "why": "INTERNAL_ERROR before NOTICE",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000404000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "failed_after_dispatch_first_frame",
+      "why": "FAILED_AFTER_DISPATCH before NOTICE",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000405010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "approved_first_frame",
+      "why": "APPROVED without NOTICE, PREPARED, or COMMIT",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "approved_without_prepared",
+      "why": "APPROVED after NOTICE but without COMMIT",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "prepared_without_notice",
+      "why": "PREPARED without NOTICE: no COMMIT is sent",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "two_notices",
+      "why": "second NOTICE",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000401010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "two_prepared",
+      "why": "second PREPARED: only one COMMIT",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "notice_after_prepared",
+      "why": "NOTICE after PREPARED",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "greeting_after_begin",
+      "why": "a second GREETING",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "unknown_status_first_frame",
+      "why": "status 7",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000407000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "unknown_status_after_prepared",
+      "why": "status 7 after PREPARED",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000407000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "approved_then_trailing_result",
+      "why": "bytes after RESULT",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f100004000000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "not_dispatched_then_trailing_byte",
+      "why": "one byte after a fallback RESULT",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f1000040201000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "approved_then_timeout",
+      "why": "APPROVED but no EOF before T",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "fallback_then_timeout",
+      "why": "USER_CHOSE_PASSWORD but no EOF before T",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000406000000",
+      "delivery": "all",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "result_other_ipc_id",
+      "why": "RESULT with another ipc_id",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d03060000a1a2a3a4a5a6a7a8a9aaabacadaeafb0000402010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "notice_other_ipc_id",
+      "why": "NOTICE with another ipc_id",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d03020000a1a2a3a4a5a6a7a8a9aaabacadaeafb000030001785050414d030600000102030405060708090a0b0c0d0e0f10000401010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "result_version_1_after_begin",
+      "why": "wrong version after BEGIN fails closed (not the password)",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d010600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "notice_bad_flags",
+      "why": "NOTICE with flags set",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200010102030405060708090a0b0c0d0e0f1000020000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "result_body_too_long",
+      "why": "RESULT body_len 0xFFFF",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10ffff",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "notice_invalid_utf8",
+      "why": "NOTICE msg not UTF-8",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000030001ff",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "begin_type_from_daemon",
+      "why": "a BEGIN-type frame from the daemon",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030100000102030405060708090a0b0c0d0e0f10000b000100040000617375646f",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "greeting_then_garbage",
+      "why": "bytes after the greeting are read only after BEGIN (no peek)",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000006761726261676521",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "notice_display_sanitized",
+      "why": "NOTICE text is shown with control characters removed",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f10001b00191b5b33316d617070726f76651b5b306d206f6e2070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000401010000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_ABORT",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "5b33316d617070726f76655b306d206f6e2070686f6e65"
+      ]
+    },
+    {
+      "name": "prepared_other_ipc_id",
+      "why": "PREPARED with another ipc_id: no COMMIT",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d03030000a1a2a3a4a5a6a7a8a9aaabacadaeafb000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "prepared_malformed",
+      "why": "PREPARED with body_len 1: no COMMIT",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f100001005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "prepared_bad_version",
+      "why": "PREPARED with version 2: no COMMIT",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d020300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "approved_bytewise",
+      "why": "approval delivered one byte at a time",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030300000102030405060708090a0b0c0d0e0f1000005050414d030600000102030405060708090a0b0c0d0e0f10000400000000",
+      "delivery": "bytewise",
+      "end": "eof",
+      "expected_pam": "PAM_SUCCESS",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c6963655050414d030400000102030405060708090a0b0c0d0e0f100000",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "not_dispatched_bytewise",
+      "why": "first-frame fallback delivered one byte at a time",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "bytewise",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "user_chose_password_bytewise",
+      "why": "use-password delivered one byte at a time",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000406000000",
+      "delivery": "bytewise",
+      "end": "eof",
+      "expected_pam": "PAM_AUTHINFO_UNAVAIL",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "denied_bytewise",
+      "why": "deny delivered one byte at a time",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000401010000",
+      "delivery": "bytewise",
+      "end": "eof",
+      "expected_pam": "PAM_ABORT",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "greeting_bytewise_then_timeout",
+      "why": "greeting in pieces, then silence after BEGIN",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d03070000000000000000000000000000000000000000",
+      "delivery": "bytewise",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "not_dispatched_after_notice_bytewise",
+      "why": "a violation delivered one byte at a time",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e655050414d030600000102030405060708090a0b0c0d0e0f10000402010000",
+      "delivery": "bytewise",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": [
+        "506f636b657450414d3a20617070726f7665206f6e20796f75722070686f6e65"
+      ]
+    },
+    {
+      "name": "partial_result_then_timeout",
+      "why": "10 bytes of a RESULT header, then silence",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030600000102",
+      "delivery": "all",
+      "end": "timeout",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    },
+    {
+      "name": "partial_notice_then_eof",
+      "why": "a NOTICE cut off inside its body, then EOF",
+      "ipc_id": "0102030405060708090a0b0c0d0e0f10",
+      "user": "616c696365",
+      "service": "7375646f",
+      "ruser": "616c696365",
+      "daemon_bytes": "5050414d030700000000000000000000000000000000000000005050414d030200000102030405060708090a0b0c0d0e0f1000220020506f",
+      "delivery": "all",
+      "end": "eof",
+      "expected_pam": "PAM_AUTH_ERR",
+      "shim_writes": "5050414d030100000102030405060708090a0b0c0d0e0f100014000500040005616c6963657375646f616c696365",
+      "notices": []
+    }
+  ]
+}
